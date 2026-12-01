@@ -561,16 +561,14 @@ ABOUT = {
     "markets": ["Singapore", "Malaysia", "Thailand", "Indonesia", "India", "South Korea", "Türkiye", "United Kingdom", "United States"],
     # the people, in the order of the customer's team sheet (left to right, top to bottom; cutout portraits in
     # /assets/team/cut/<slug>.webp): (name, role, entity, photo slug, office, [the two paragraphs of the profile]).
-    # Names, titles and profiles are copied word for word from the client's "HexaHessman_Team_Bios.docx" (2026-11-25). Yani Lee's JWHexaHessman office is Indonesia (confirmed by the user).
+    # Names, titles and profiles are copied word for word from the client's "HexaHessman_Team_Bios.docx" (2026-11-25).
+    # Yani Lee's JWHexaHessman office is Indonesia (confirmed by the user).
     "team_h": "Leveraging global expertise for strategic advantage",   # one colour, like Our story (user, 2026-11-06)
     "team_lead": "A growing team across eight offices, from Singapore to London. Press through the line to meet some of them.",   # no head count: the team is bigger (user)
     "team": [
         ("Adam Yeoh", "Executive Business Development Manager", "HexaHessman Singapore", "adam-yeoh", "sg",
          ["Adam is the group’s gateway to new supply. He cultivates sourcing relationships across international markets and opens the channels through which new partners and origins enter the HexaHessman network.",
           "He is exceptionally resourceful and solutions-driven, with a distinctive talent for securing reliable supply in challenging markets. That capability, combined with his relentless commercial energy, is central to the group’s continued international expansion."]),
-        ("Aizat Amin", "Executive Business Development Manager", "HexaHessman Singapore", "aizat-amin", "sg",
-         ["Aizat is a cornerstone of the group, driving its engineering and trading business across both operations and business development. He bridges technical delivery and commercial strategy across the group’s principal product lines and markets.",
-          "He brings technical discernment and formidable commercial drive, consistently turning opportunities into executed projects and cultivating the enduring client relationships on which the group’s reputation is built."]),
         ("Parin Udornwong", "Supply Chain Manager", "HexaHessman Thailand", "parin-udornwong", "th",
          ["Parin orchestrates the group’s logistics in Thailand, from port handling and inland transport to warehousing and customs clearance. He ensures seamless execution across every stage of the supply chain for the group’s clients.",
           "His operational precision and meticulous coordination mean every consignment arrives punctually, to specification and in full regulatory compliance, reinforcing the group’s reputation for dependable, world-class delivery."]),
@@ -833,7 +831,6 @@ CONTACT_PAGE = {
     "direct": [
         ("All enquiries", None, None, "inquiry@hexahessman.com"),
         ("Commodities Supply", "Adam Yeoh", "Executive Business Development Manager, HexaHessman Singapore", "Adam.Yeoh@HexaHessman.com"),
-        ("Engineering Solutions", "Aizat Amin", "Executive Business Development Manager, HexaHessman Singapore", "Aizat.Amin@HexaHessman.com"),
         ("Engineering Solutions · Indonesia", "Krishna Hartono", "Head of Engineering, PT HexaHessman Indonesia", "Krishna.Hartono@HexaHessman.com"),
     ],
     "offices": [

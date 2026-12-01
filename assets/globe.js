@@ -23,13 +23,13 @@ if (TEAM.length) OFFICES.forEach(o => { o.leads = TEAM.filter(p => p.office === 
 // who stands where in an office's line (the middle one stands in front): Adam Yeoh in the middle, Hafriz Razif on his right (user, 2026-11-07)
 // each cutout's head sits a little differently in its photo: dx moves the head onto its spot (in % of the figure's width),
 // s can even out a figure's size
-const FIT = { 'azmi-mahmood': { dx: -2.4 }, 'aizat-amin': { dx: -0.1 }, 'adam-yeoh': { dx: 1.1 }, 'hafriz-razif': { dx: -0.1 }, 'connie-tai': { dx: -9 } };   // Connie: Azmi's size, her shoulder tucked behind Hafriz's as Azmi's is behind Aizat's (client, 2026-11-07)
-// (client, 2026-11-10) Singapore's line is Aizat, Azmi (in the middle) and Adam only; Yos stands in the middle for Indonesia;
+const FIT = { 'azmi-mahmood': { dx: -2.4 }, 'adam-yeoh': { dx: 1.1 }, 'hafriz-razif': { dx: -0.1 }, 'connie-tai': { dx: -9 } };   // Connie: Azmi's size, her shoulder tucked behind Hafriz's (client, 2026-11-07)
+// (client, 2026-11-10) Singapore's line is Azmi (in front) and Adam only; Yos stands in the middle for Indonesia;
 // Thailand: Hasareeyan Amin (he replaces Thanin, client 2026-11-12) stands in front, Parin beside him. The office's list in the card keeps everyone, with Connie and Hafriz switched.
-const LINE_ORDER = { sg: ['aizat-amin', 'azmi-mahmood', 'adam-yeoh'], id: ['krishna-hartono', 'yos-rizaldy', 'yani-lee'], th: ['hasareeyan-amin', 'parin-udornwong'] };
+const LINE_ORDER = { sg: ['azmi-mahmood', 'adam-yeoh'], id: ['krishna-hartono', 'yos-rizaldy', 'yani-lee'], th: ['hasareeyan-amin', 'parin-udornwong'] };
 // an office with two people has no middle: the one named here stands in front, the other a step back beside them
-const FRONT = { th: 'hasareeyan-amin' };
-const LIST_ORDER = { sg: ['azmi-mahmood', 'aizat-amin', 'adam-yeoh', 'connie-tai', 'hafriz-razif'], th: ['hasareeyan-amin', 'parin-udornwong'] };
+const FRONT = { th: 'hasareeyan-amin', sg: 'azmi-mahmood' };
+const LIST_ORDER = { sg: ['azmi-mahmood', 'adam-yeoh', 'connie-tai', 'hafriz-razif'], th: ['hasareeyan-amin', 'parin-udornwong'] };
 const byOrder = ord => (a, b) => (ord.indexOf(a.slug) + 99) % 99 - (ord.indexOf(b.slug) + 99) % 99;
 OFFICES.forEach(o => { if (!o.leads) return;
   const lo = LIST_ORDER[o.id], li = LINE_ORDER[o.id];
