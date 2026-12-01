@@ -9,7 +9,7 @@
     const chs = [...document.querySelectorAll('#cscroll .cs-chapter')];
     if (!chs.length || !document.querySelector('#cscroll .cs-item')) { if (tries++ < 60) setTimeout(start, 250); return; }
     const box = document.createElement('div'); box.className = 'cs-logo3d'; box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = '<iframe src="/logo.html?embed&ink=green&center&zoom=2&spin=' + (reduce ? 0 : 16) + '&v=7" title="" tabindex="-1" loading="lazy"></iframe>';
+    box.innerHTML = '<iframe src="/logo.html?embed&ink=green&center&zoom=2&spin=' + (reduce ? 0 : 16) + '&v=8" title="" tabindex="-1" loading="lazy"></iframe>';
     (document.getElementById('cscroll') || document.body).appendChild(box); const f = box.firstChild;
     let raf = 0, lastT = -1;
     const ease = x => x * x * (3 - 2 * x);

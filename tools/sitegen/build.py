@@ -470,6 +470,8 @@ def page(title, description, body, extra_head="", head_tags="", body_scripts="",
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · HexaHessman</title>
 <meta name="description" content="{esc_attr(description)}">
+<link rel="icon" href="/assets/favicon-48.png?v=1" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/favicon-192.png?v=1" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
@@ -584,7 +586,7 @@ def build_commodities_hub():
     write("/commodities/index.html", page("Commodities Supply", meta_desc(H["lead"]), "\n".join(body),
         # the group screens' type (client, 2026-11-11): League Spartan names, Inter lines, Courier Prime "View product"
         head_tags='<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap" rel="stylesheet">\n',
-        body_scripts='<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n<script src="/assets/cscroll.js?v=1117b" defer></script>\n<script src="/assets/cs-marks.js?v=21" defer></script>\n<script src="/assets/arrive.js?v=1112d" defer></script>\n<script src="/assets/markets.js?v=3" defer></script>\n'))
+        body_scripts='<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n<script src="/assets/cscroll.js?v=1117b" defer></script>\n<script src="/assets/cs-marks.js?v=22" defer></script>\n<script src="/assets/arrive.js?v=1112d" defer></script>\n<script src="/assets/markets.js?v=3" defer></script>\n'))
 
 
 def build_group(g):
@@ -732,6 +734,10 @@ PRODUCT_CSS = """
 .pp-pics.n1 { grid-template-columns: 1fr; }
 .pp-pics :is(img, video) { display: block; width: 100%; height: clamp(230px, 26vw, 390px); object-fit: cover; background: #111; }
 .pp-pics img[src*='.svg'] { object-fit: contain; background: #161613; }
+/* the client's photo beside its trade map (2026-12-01): the map shown whole at 2:1, the photo cut to the same height */
+.pp-pics.pm :is(img, video) { height: auto; aspect-ratio: 3 / 2; }
+.pp-pics.pm img + img { aspect-ratio: 2 / 1; background: #06121A; }
+.pp-region { margin: 0 0 16px; font-size: 17px; line-height: 1.45; font-weight: 500; color: #1D4A3B; }
 .pp-mix { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 90px); align-items: center; margin-top: 34px; }
 .pp-bar-t { margin: 0; text-transform: uppercase; letter-spacing: .22em; font-weight: 500; font-size: 12px; color: #1D4A3B; }
 .pp-bar { display: flex; height: 13px; margin: 12px 0 16px; border: 1px solid #56635D; }
@@ -967,8 +973,11 @@ def product_body(p):
         if Rs.get("stats"):
             res += '<div class="pp-stats">' + "".join(f'<div class="pp-stat"><b>{esc(a)}</b>{f"<sup>{esc(u)}</sup>" if u else ""}<span>{esc(l)}</span></div>' for a, u, l in Rs["stats"]) + "</div>"
         pics = [(s, a) for s, a in Rs.get("images", []) if pp_exists(s)]
+        if Rs.get("region") and not standin:
+            res += f'<p class="pp-region">{esc(Rs["region"])}</p>'
         if pics:
-            res += f'<div class="pp-pics n{len(pics)}">' + "".join(f'<img src="{s}?v=1" alt="{esc_attr(a)}" loading="lazy" decoding="async">' for s, a in pics) + "</div>"
+            pm = " pm" if len(pics) == 2 and pics[1][0].endswith("-map.jpg") else ""
+            res += f'<div class="pp-pics n{len(pics)}{pm}">' + "".join(f'<img src="{s}?v=1" alt="{esc_attr(a)}" loading="lazy" decoding="async">' for s, a in pics) + "</div>"
         bar = Rs.get("bar")
         if bar:
             segs = "".join(f'<span style="width:{v}%;background:{c}"></span>' for _, v, c in bar["parts"])
@@ -1284,6 +1293,7 @@ ABOUT_CSS = """
 .vy-stop .vy-text { grid-column: 3; grid-row: 1; }
 .vy-stop.r .vy-photo { grid-column: 3; justify-self: start; }
 .vy-stop.r .vy-text { grid-column: 1; text-align: right; justify-self: end; }
+.vy-stop.np { min-height: 46vh; }   /* 2018: words only (client, 2026-12-01) */
 .vy-photo { position: relative; margin: 0; width: min(420px, 100%); aspect-ratio: 4 / 3; }
 .vy-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; filter: saturate(.85); }
 .vy-frame { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); overflow: visible; pointer-events: none; }
@@ -1315,6 +1325,7 @@ ABOUT_CSS = """
   .vy-stop, .vy-stop.r { grid-template-columns: 68px 1fr; min-height: 0; padding: 40px 0; gap: 22px 0; }
   .vy-stop .vy-photo, .vy-stop.r .vy-photo { grid-column: 2; grid-row: 1; justify-self: stretch; width: auto; margin: 12px 12px 0 12px; }
   .vy-stop .vy-text, .vy-stop.r .vy-text { grid-column: 2; grid-row: 2; text-align: left; justify-self: start; }
+  .vy-stop.np .vy-text { grid-row: 1; }
   .vy-stop.r .vy-gem { left: auto; right: -18px; }
   .vy-node { left: 34px; top: 52px; }
 }
@@ -1534,8 +1545,8 @@ def build_about():
 
     # the voyage timeline: a sea lane down the middle with a top-view ship that sails it as you scroll (assets/voyage.js),
     # the years alternating either side, each with a framed photo that has a light running round its outline
-    stops = "".join(f'''<article class="vy-stop {'r' if i % 2 else 'l'}">
-  <figure class="vy-photo"><img src="{img}" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+    stops = "".join(f'''<article class="vy-stop {'r' if i % 2 else 'l'}{'' if img else ' np'}">
+  {f'<figure class="vy-photo"><img src="{img}?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>' if img else ''}
   <div class="vy-text"><p class="vy-year">{esc(y)}</p><h3>{esc(h)}</h3><p>{esc(p)}</p></div>
 </article>''' for i, (y, h, p, img) in enumerate(A["timeline"]))
     voyage = (f'''<section class="section vy" id="timeline" aria-label="{esc_attr(A["timeline_h"])}">
@@ -1632,7 +1643,7 @@ def build_about():
 </script>
 </section>''')
     story_sec = section(f'''<div class="story-grid"><div class="story-text"><img class="story-heritage" src="/assets/about-shophouses.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async">{story}<p class="story-tag">Navigating with Excellence in Consultancy, Energy and Engineering.</p></div>
-  <div class="story-logo" aria-hidden="true"><iframe data-src="/logo.html?embed&story&v=9" title="" tabindex="-1"></iframe></div></div>
+  <div class="story-logo" aria-hidden="true"><iframe data-src="/logo.html?embed&story&v=10" title="" tabindex="-1"></iframe></div></div>
 <script>
 (() => {{
   const box = document.querySelector('.story-logo'), f = box && box.querySelector('iframe'); if (!f) return;
@@ -1671,7 +1682,7 @@ def build_about():
   <div class="tg-pic"><div class="tg-slide"><img src="/assets/team/cut/{slug}.webp?v=3" alt="{esc_attr(n)}" loading="lazy" decoding="async" width="900" height="781" style="{tg_style(slug)}"></div></div>
   <div class="tg-meta"><b>{esc(n)}</b><span>{esc(r)}</span></div></li>''' for n, r, e, slug, _, _ in A["team"])   # two lines: name and title (client, 2026-11-10)
     our_team = f'''<section class="section tg" id="our-team">
-  <div class="wrap section-head tg-head"><p class="eyebrow">Our team</p><h2>The people behind every delivery</h2></div>
+  <div class="wrap section-head tg-head"><p class="eyebrow">Our team</p><h2>Management Team</h2></div>
   <ul class="tg-grid">{cells}{'<li class="tg-cell tg-empty" aria-hidden="true"></li>' * ((-len(A["team"])) % 3)}</ul>
 <script>
 (() => {{   // each photo slides up into its cell as its row comes on screen, left to right along the row

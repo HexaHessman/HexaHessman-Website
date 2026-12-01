@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Base Oil · HexaHessman</title>
 <meta name="description" content="Base oils are the main component of finished lubricants, making up 70–90% of most engine, gear and industrial oils. We supply solvent-refined Group I and…">
+<link rel="icon" href="/assets/favicon-48.png?v=1" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/favicon-192.png?v=1" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
@@ -223,6 +225,10 @@
 .pp-pics.n1 { grid-template-columns: 1fr; }
 .pp-pics :is(img, video) { display: block; width: 100%; height: clamp(230px, 26vw, 390px); object-fit: cover; background: #111; }
 .pp-pics img[src*='.svg'] { object-fit: contain; background: #161613; }
+/* the client's photo beside its trade map (2026-12-01): the map shown whole at 2:1, the photo cut to the same height */
+.pp-pics.pm :is(img, video) { height: auto; aspect-ratio: 3 / 2; }
+.pp-pics.pm img + img { aspect-ratio: 2 / 1; background: #06121A; }
+.pp-region { margin: 0 0 16px; font-size: 17px; line-height: 1.45; font-weight: 500; color: #1D4A3B; }
 .pp-mix { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 90px); align-items: center; margin-top: 34px; }
 .pp-bar-t { margin: 0; text-transform: uppercase; letter-spacing: .22em; font-weight: 500; font-size: 12px; color: #1D4A3B; }
 .pp-bar { display: flex; height: 13px; margin: 12px 0 16px; border: 1px solid #56635D; }

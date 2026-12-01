@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About · HexaHessman</title>
 <meta name="description" content="Established in 2007, HexaHessman was founded on a legacy of engineering expertise and precision-driven solutions. Over time our vision expanded, turning…">
+<link rel="icon" href="/assets/favicon-48.png?v=1" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/favicon-192.png?v=1" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
@@ -263,6 +265,7 @@
 .vy-stop .vy-text { grid-column: 3; grid-row: 1; }
 .vy-stop.r .vy-photo { grid-column: 3; justify-self: start; }
 .vy-stop.r .vy-text { grid-column: 1; text-align: right; justify-self: end; }
+.vy-stop.np { min-height: 46vh; }   /* 2018: words only (client, 2026-12-01) */
 .vy-photo { position: relative; margin: 0; width: min(420px, 100%); aspect-ratio: 4 / 3; }
 .vy-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; filter: saturate(.85); }
 .vy-frame { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); overflow: visible; pointer-events: none; }
@@ -294,6 +297,7 @@
   .vy-stop, .vy-stop.r { grid-template-columns: 68px 1fr; min-height: 0; padding: 40px 0; gap: 22px 0; }
   .vy-stop .vy-photo, .vy-stop.r .vy-photo { grid-column: 2; grid-row: 1; justify-self: stretch; width: auto; margin: 12px 12px 0 12px; }
   .vy-stop .vy-text, .vy-stop.r .vy-text { grid-column: 2; grid-row: 2; text-align: left; justify-self: start; }
+  .vy-stop.np .vy-text { grid-row: 1; }
   .vy-stop.r .vy-gem { left: auto; right: -18px; }
   .vy-node { left: 34px; top: 52px; }
 }
@@ -551,34 +555,34 @@ html.hx-enter body::after{content:"";position:fixed;inset:0;z-index:10000;backgr
     <div class="vy-lane" aria-hidden="true">
       <div class="vy-ship"><video class="vy-shipvid" autoplay muted loop playsinline preload="auto" poster="/assets/about/ship-water.jpg?v=2" aria-hidden="true"><source src="/assets/about/ship-water.mp4?v=2" type="video/mp4"></video></div></div>
     <article class="vy-stop l">
-  <figure class="vy-photo"><img src="/assets/about/tl-coupling.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <figure class="vy-photo"><img src="/assets/about/tl-2007-office.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
   <div class="vy-text"><p class="vy-year">2007</p><h3>The first drawing</h3><p>HexaHessman is founded on a legacy of precision engineering: specifying, sourcing and commissioning equipment for marine and industrial clients who needed it done right the first time.</p></div>
 </article><article class="vy-stop r">
-  <figure class="vy-photo"><img src="/assets/about/tl-team.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <figure class="vy-photo"><img src="/assets/about/tl-2011-hoses.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
   <div class="vy-text"><p class="vy-year">2011</p><h3>First principals</h3><p>European manufacturers of couplings, fenders and mooring systems appoint us to represent them in Southeast Asia, and our engineers train alongside theirs at the factory.</p></div>
 </article><article class="vy-stop l">
-  <figure class="vy-photo"><img src="/assets/about/tl-sulphur.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <figure class="vy-photo"><img src="/assets/about/tl-2015-quarry.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
   <div class="vy-text"><p class="vy-year">2015</p><h3>Into commodities</h3><p>The trading desk opens with sulphur and fertilizers, moving bulk cargo from producer to plant with the same discipline we bring to engineering. Every cargo is inspected, documented and delivered on schedule.</p></div>
-</article><article class="vy-stop r">
-  <figure class="vy-photo"><img src="/assets/about/tl-refinery.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+</article><article class="vy-stop r np">
+  
   <div class="vy-text"><p class="vy-year">2018</p><h3>A regional network</h3><p>Offices open across Indonesia, Malaysia and Thailand, putting our people on site at the refineries, plants and terminals we serve.</p></div>
 </article><article class="vy-stop l">
-  <figure class="vy-photo"><img src="/assets/about/tl-commissioning.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <figure class="vy-photo"><img src="/assets/about/tl-2021-crew.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
   <div class="vy-text"><p class="vy-year">2021</p><h3>Cleaner fuels</h3><p>As shipping turns to LNG, methanol and ammonia, we commission our principals’ dry-disconnect and emergency-release couplings on board, side by side with the crews.</p></div>
 </article><article class="vy-stop r">
-  <figure class="vy-photo"><img src="/assets/about/tl-perc-talk.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
-  <div class="vy-text"><p class="vy-year">2023</p><h3>Sharing what we know</h3><p>Technical seminars for terminal operators and shipowners on safe transfer, PERC control units and bunkering practice, across the region.</p></div>
+  <figure class="vy-photo"><img src="/assets/about/tl-2023-seminar.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <div class="vy-text"><p class="vy-year">2023</p><h3>Market Exposure</h3><p>Technical Seminars for Ferro Silicon Supply Chain for Smelters and Producers: Raw Materials, Reductants and Process Efficiency</p></div>
 </article><article class="vy-stop l">
-  <figure class="vy-photo"><img src="/assets/about/tl-sulphur-talk.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
-  <div class="vy-text"><p class="vy-year">2024</p><h3>Group reimagined</h3><p>HexaHessman Pte. Ltd. is incorporated in Singapore (UEN 202419032H), uniting commodities, engineering and investment under HexaHessman Global Group.</p></div>
+  <figure class="vy-photo"><img src="/assets/about/tl-sulphur-talk.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <div class="vy-text"><p class="vy-year">2024</p><h3>Group reimagined</h3><p>Formation of HexaHessman Global Group, the holding entity for our commodities, engineering and investment businesses.</p></div>
 </article><article class="vy-stop r">
-  <figure class="vy-photo"><img src="/assets/about/tl-bags.jpg" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
+  <figure class="vy-photo"><img src="/assets/contact-office.jpg?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>
   <div class="vy-text"><p class="vy-year">Today</p><h3>Eight offices, nine markets</h3><p>From Singapore to London, our people keep cargo moving and equipment running for clients across Asia, the Middle East and Europe, in our own colours.</p></div>
 </article>
   </div>
 </section>
 <section class="section" id="story"><div class="wrap"><div class="section-head"><h2>Our story</h2></div><div class="story-grid"><div class="story-text"><img class="story-heritage" src="/assets/about-shophouses.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><p>Established in 2007, HexaHessman was founded on a legacy of engineering expertise and precision-driven solutions. Over time our vision expanded, turning specialised technical knowledge into a platform for the supply of fertilizers, reductants, chemicals and energy products.</p><p>Our leaders have always looked beyond the immediate horizon, combining engineering rigour with entrepreneurial insight. In 2024 HexaHessman unified these legacy strengths with fresh ambition, establishing itself as a reliable partner for structured supply and engineering solutions.</p><p>Today we are guided by operational discipline, strategic insight and people-first values, connecting trusted partners worldwide and delivering what our clients need with precision and dependability.</p><p class="story-tag">Navigating with Excellence in Consultancy, Energy and Engineering.</p></div>
-  <div class="story-logo" aria-hidden="true"><iframe data-src="/logo.html?embed&story&v=9" title="" tabindex="-1"></iframe></div></div>
+  <div class="story-logo" aria-hidden="true"><iframe data-src="/logo.html?embed&story&v=10" title="" tabindex="-1"></iframe></div></div>
 <script>
 (() => {
   const box = document.querySelector('.story-logo'), f = box && box.querySelector('iframe'); if (!f) return;
@@ -633,7 +637,7 @@ html.hx-enter body::after{content:"";position:fixed;inset:0;z-index:10000;backgr
 </script>
 </section>
 <section class="section tg" id="our-team">
-  <div class="wrap section-head tg-head"><p class="eyebrow">Our team</p><h2>The people behind every delivery</h2></div>
+  <div class="wrap section-head tg-head"><p class="eyebrow">Our team</p><h2>Management Team</h2></div>
   <ul class="tg-grid"><li class="tg-cell"><i class="tg-x tl" aria-hidden="true"></i><i class="tg-x tr" aria-hidden="true"></i><i class="tg-x bl" aria-hidden="true"></i><i class="tg-x br" aria-hidden="true"></i>
   <div class="tg-pic"><div class="tg-slide"><img src="/assets/team/cut/adam-yeoh.webp?v=3" alt="Adam Yeoh" loading="lazy" decoding="async" width="900" height="781" style="--s:0.895"></div></div>
   <div class="tg-meta"><b>Adam Yeoh</b><span>Executive Business Development Manager</span></div></li><li class="tg-cell"><i class="tg-x tl" aria-hidden="true"></i><i class="tg-x tr" aria-hidden="true"></i><i class="tg-x bl" aria-hidden="true"></i><i class="tg-x br" aria-hidden="true"></i>

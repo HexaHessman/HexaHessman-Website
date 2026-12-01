@@ -115,7 +115,7 @@ const QS = new URLSearchParams(location.search), ZOOM = +(QS.get('zoom') || 1), 
 if (EMBED) document.documentElement.classList.add('embed');
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: EMBED });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 3));   // full sharpness on 3x phone screens: at 2x the hairlines were stretched and looked blurry (user, 2026-12-01)
 renderer.setSize(innerWidth, innerHeight);
 renderer.setClearColor(PAPER, EMBED ? 0 : 1);
 

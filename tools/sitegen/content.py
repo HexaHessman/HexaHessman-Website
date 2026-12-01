@@ -534,19 +534,19 @@ ABOUT = {
         "Our leaders have always looked beyond the immediate horizon, combining engineering rigour with entrepreneurial insight. In 2024 HexaHessman unified these legacy strengths with fresh ambition, establishing itself as a reliable partner for structured supply and engineering solutions.",
         "Today we are guided by operational discipline, strategic insight and people-first values, connecting trusted partners worldwide and delivering what our clients need with precision and dependability.",
     ],
-    # the voyage timeline: (year, title, text, photo). 2007 and 2024 are the client's facts; the years between and their
-    # words are PLACEHOLDER copy written for the layout (user, 2026-11-05: "find filler words") — confirm with the client.
+    # the voyage timeline: (year, title, text, photo). Words and photos follow the client's pages (2026-12-01) exactly;
+    # 2018 has no photo there, so it has none here.
     "timeline_h": "Our voyage",
     "timeline_lead": "The course so far, from a single engineering drawing to a group trading across nine markets.",
     "timeline": [
-        ("2007", "The first drawing", "HexaHessman is founded on a legacy of precision engineering: specifying, sourcing and commissioning equipment for marine and industrial clients who needed it done right the first time.", "/assets/about/tl-coupling.jpg"),
-        ("2011", "First principals", "European manufacturers of couplings, fenders and mooring systems appoint us to represent them in Southeast Asia, and our engineers train alongside theirs at the factory.", "/assets/about/tl-team.jpg"),
-        ("2015", "Into commodities", "The trading desk opens with sulphur and fertilizers, moving bulk cargo from producer to plant with the same discipline we bring to engineering. Every cargo is inspected, documented and delivered on schedule.", "/assets/about/tl-sulphur.jpg"),
-        ("2018", "A regional network", "Offices open across Indonesia, Malaysia and Thailand, putting our people on site at the refineries, plants and terminals we serve.", "/assets/about/tl-refinery.jpg"),
-        ("2021", "Cleaner fuels", "As shipping turns to LNG, methanol and ammonia, we commission our principals’ dry-disconnect and emergency-release couplings on board, side by side with the crews.", "/assets/about/tl-commissioning.jpg"),
-        ("2023", "Sharing what we know", "Technical seminars for terminal operators and shipowners on safe transfer, PERC control units and bunkering practice, across the region.", "/assets/about/tl-perc-talk.jpg"),
-        ("2024", "Group reimagined", "HexaHessman Pte. Ltd. is incorporated in Singapore (UEN 202419032H), uniting commodities, engineering and investment under HexaHessman Global Group.", "/assets/about/tl-sulphur-talk.jpg"),
-        ("Today", "Eight offices, nine markets", "From Singapore to London, our people keep cargo moving and equipment running for clients across Asia, the Middle East and Europe, in our own colours.", "/assets/about/tl-bags.jpg"),
+        ("2007", "The first drawing", "HexaHessman is founded on a legacy of precision engineering: specifying, sourcing and commissioning equipment for marine and industrial clients who needed it done right the first time.", "/assets/about/tl-2007-office.jpg"),
+        ("2011", "First principals", "European manufacturers of couplings, fenders and mooring systems appoint us to represent them in Southeast Asia, and our engineers train alongside theirs at the factory.", "/assets/about/tl-2011-hoses.jpg"),
+        ("2015", "Into commodities", "The trading desk opens with sulphur and fertilizers, moving bulk cargo from producer to plant with the same discipline we bring to engineering. Every cargo is inspected, documented and delivered on schedule.", "/assets/about/tl-2015-quarry.jpg"),
+        ("2018", "A regional network", "Offices open across Indonesia, Malaysia and Thailand, putting our people on site at the refineries, plants and terminals we serve.", ""),
+        ("2021", "Cleaner fuels", "As shipping turns to LNG, methanol and ammonia, we commission our principals’ dry-disconnect and emergency-release couplings on board, side by side with the crews.", "/assets/about/tl-2021-crew.jpg"),
+        ("2023", "Market Exposure", "Technical Seminars for Ferro Silicon Supply Chain for Smelters and Producers: Raw Materials, Reductants and Process Efficiency", "/assets/about/tl-2023-seminar.jpg"),
+        ("2024", "Group reimagined", "Formation of HexaHessman Global Group, the holding entity for our commodities, engineering and investment businesses.", "/assets/about/tl-sulphur-talk.jpg"),
+        ("Today", "Eight offices, nine markets", "From Singapore to London, our people keep cargo moving and equipment running for clients across Asia, the Middle East and Europe, in our own colours.", "/assets/contact-office.jpg"),
     ],
     "group_h": "HexaHessman Global Group",
     "group_p": "HexaHessman Global Group (HHGG) is the holding company overseeing operating entities across multiple countries, delivering diversified solutions across commodities, engineering and strategic investments. Its investment arm, HexaHessman Asset Management (HHAM), identifies and manages high-value opportunities for long-term value creation.",

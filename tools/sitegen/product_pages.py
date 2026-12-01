@@ -194,8 +194,7 @@ PAGES = {
         ("Powder / Dust", "A highly reflective, fine metallic grey graphitized dust.", T + "graphite-pet-coke-2.jpg")]},
     "methanol": {
         "pics": [(T + "methanol-1.jpg", "Methanol in an ISO tank container"), (T + "methanol-2.jpg", "Methanol in steel drums on a pallet")],
-        "side": ["Methanol (CH₃OH) is a critical chemical input and versatile solvent used extensively across the global chemical, energy, and manufacturing sectors. Primarily produced from natural gas or biomass, it acts as a fundamental building block for producing formaldehydes, plastics, synthetic fibers, and fuel additives like MTBE, which are essential for countless everyday consumer and industrial products. As a clean-burning fuel and a key agent in wastewater denitrification, its utility as an eco-friendly energy source has seen rapid global adoption.",
-                 "Its high chemical reactivity, ease of transport, and function as a precursor for biodiesel and marine fuels make methanol indispensable for modern industrial hubs. As international markets prioritize low-carbon energy transition and chemical diversification, the consistent and safe global distribution of methanol, via both heavy-duty drums for precision manufacturing and massive ISO tanks for large-scale operations, remains a cornerstone of the global industrial supply chain."]},
+        "side": ["Methanol (CH₃OH) is a critical chemical input and versatile solvent used extensively across the global chemical, energy, and manufacturing sectors. Primarily produced from natural gas or biomass, it acts as a fundamental building block for producing formaldehydes, plastics, synthetic fibers, and fuel additives like MTBE, which are essential for countless everyday consumer and industrial products. As a clean-burning fuel and a key agent in wastewater denitrification, its utility as an eco-friendly energy source has seen rapid global adoption."]},   # second paragraph removed (client, 2026-12-01)
     "bitumen": {
         "pics": [(T + "bitumen-1.jpg", "Bitumen in IBC containers"), (T + "bitumen-2.jpg", "Bitumen in steel drums on a pallet")],
         "side": ["Bitumen is a critical, highly viscous material and key binding agent used extensively across the global infrastructure, construction, and manufacturing sectors. Primarily obtained through the refinery process of heavy crude oil, it acts as the essential binder in asphalt, which is required for paving highways, airport runways, and parking lots. Because of its excellent waterproofing and adhesive properties, it also serves as a fundamental material in manufacturing roofing felts, sealing compounds, and protective coatings for industrial pipelines.",
@@ -345,6 +344,23 @@ for _slug, _f in FACTS.items():
     _r = PAGES.setdefault(_slug, {}).setdefault("resources", {})
     _r.pop("note", None)
     _r.update(_f)
+
+# The client's photo and trade map for each product, side by side, and the sourcing regions they wrote for the cokes
+# (client pages 5-9 and their 19 maps, 2026-12-01). Files: assets/products/resources/<slug>-photo.jpg and -map.jpg.
+NAMES = {"map": "Mono Ammonium Phosphate", "dap": "Diammonium Phosphate", "coconut-shell-charcoal": "Coconut Shell Charcoal",
+         "rock-phosphate": "Rock Phosphate", "wood-chips": "Wood Chips", "bentonite": "Bentonite", "barite-powder": "Barite Powder",
+         "bitumen": "Bitumen", "semi-coke": "Semi Coke", "metallurgical-coke": "Metallurgical Coke", "calcined-pet-coke": "Calcined Pet Coke",
+         "graphite-pet-coke": "Graphitized Pet Coke", "methanol": "Methanol", "caustic-soda": "Caustic Soda", "soda-ash": "Soda Ash",
+         "urea": "Urea", "phosphoric-acid": "Phosphoric Acid", "sulphuric-acid": "Sulphuric Acid", "ammonium-sulphate": "Ammonium Sulphate"}
+REGIONS = {"semi-coke": "Sourcing region: Shaanxi, China, particularly Shenmu, Fugu and Yulin.",
+           "metallurgical-coke": "Sourcing regions: Shanxi and Hebei, China",
+           "calcined-pet-coke": "Sourcing regions: Shandong Province",
+           "graphite-pet-coke": "Sourcing regions: Shandong, Hebei, Inner Mongolia, Gansu and Xinjiang, China."}
+for _slug, _n in NAMES.items():
+    _r = PAGES.setdefault(_slug, {}).setdefault("resources", {})
+    _r["images"] = [(R + _slug + "-photo.jpg", _n), (R + _slug + "-map.jpg", _n + ": global supply and trade flows map")]
+    if _slug in REGIONS:
+        _r["region"] = REGIONS[_slug]
 
 
 
