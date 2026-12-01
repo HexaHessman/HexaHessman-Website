@@ -977,7 +977,7 @@ def product_body(p):
             res += f'<p class="pp-region">{esc(Rs["region"])}</p>'
         if pics:
             pm = " pm" if len(pics) == 2 and pics[1][0].endswith("-map.jpg") else ""
-            res += f'<div class="pp-pics n{len(pics)}{pm}">' + "".join(f'<img src="{s}?v=1" alt="{esc_attr(a)}" loading="lazy" decoding="async">' for s, a in pics) + "</div>"
+            res += f'<div class="pp-pics n{len(pics)}{pm}">' + "".join(f'<img src="{s}?v=2" alt="{esc_attr(a)}" loading="lazy" decoding="async">' for s, a in pics) + "</div>"
         bar = Rs.get("bar")
         if bar:
             segs = "".join(f'<span style="width:{v}%;background:{c}"></span>' for _, v, c in bar["parts"])
@@ -1546,7 +1546,7 @@ def build_about():
     # the voyage timeline: a sea lane down the middle with a top-view ship that sails it as you scroll (assets/voyage.js),
     # the years alternating either side, each with a framed photo that has a light running round its outline
     stops = "".join(f'''<article class="vy-stop {'r' if i % 2 else 'l'}{'' if img else ' np'}">
-  {f'<figure class="vy-photo"><img src="{img}?v=2" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>' if img else ''}
+  {f'<figure class="vy-photo"><img src="{img}?v=3" alt="" loading="lazy" decoding="async"><svg class="vy-frame" aria-hidden="true"><rect class="vy-line" pathLength="100"/><rect class="vy-run" pathLength="100"/></svg></figure>' if img else ''}
   <div class="vy-text"><p class="vy-year">{esc(y)}</p><h3>{esc(h)}</h3><p>{esc(p)}</p></div>
 </article>''' for i, (y, h, p, img) in enumerate(A["timeline"]))
     voyage = (f'''<section class="section vy" id="timeline" aria-label="{esc_attr(A["timeline_h"])}">
