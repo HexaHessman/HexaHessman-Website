@@ -24,5 +24,182 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/about-hexahessman(-1)?/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us/",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/ammonium-sulphate/",
+      "destination": "/commodities/fertilizer-phosphate/ammonium-sulphate/",
+      "permanent": true
+    },
+    {
+      "source": "/barite-powder(.*)",
+      "destination": "/commodities/petroleum-oilfield/barite-powder/",
+      "permanent": true
+    },
+    {
+      "source": "/bentonite(.*)",
+      "destination": "/commodities/petroleum-oilfield/bentonite/",
+      "permanent": true
+    },
+    {
+      "source": "/bitumen/",
+      "destination": "/commodities/petroleum-oilfield/bitumen/",
+      "permanent": true
+    },
+    {
+      "source": "/calcium-chloride-prills/",
+      "destination": "/commodities/industrial-chemicals/",
+      "permanent": true
+    },
+    {
+      "source": "/caustic-soda/",
+      "destination": "/commodities/industrial-chemicals/caustic-soda/",
+      "permanent": true
+    },
+    {
+      "source": "/diammonium-phosphate(-1)?/",
+      "destination": "/commodities/fertilizer-phosphate/dap/",
+      "permanent": true
+    },
+    {
+      "source": "/formic-acid(.*)",
+      "destination": "/commodities/industrial-chemicals/",
+      "permanent": true
+    },
+    {
+      "source": "/manntek-solutions/",
+      "destination": "/engineering/manntek/",
+      "permanent": true
+    },
+    {
+      "source": "/raythink-technology(-1)?/",
+      "destination": "/engineering/raythink/",
+      "permanent": true
+    },
+    {
+      "source": "/rock-phosphate(-1)?/",
+      "destination": "/commodities/fertilizer-phosphate/rock-phosphate/",
+      "permanent": true
+    },
+    {
+      "source": "/semi-coke-and-met-coke/",
+      "destination": "/commodities/metallurgical-reductants/",
+      "permanent": true
+    },
+    {
+      "source": "/shibata-fenders-team/",
+      "destination": "/engineering/shibata/",
+      "permanent": true
+    },
+    {
+      "source": "/soda-ash/",
+      "destination": "/commodities/industrial-chemicals/soda-ash/",
+      "permanent": true
+    },
+    {
+      "source": "/sodium-(.*)",
+      "destination": "/commodities/industrial-chemicals/",
+      "permanent": true
+    },
+    {
+      "source": "/storage-tank-fabrication/",
+      "destination": "/engineering/",
+      "permanent": true
+    },
+    {
+      "source": "/straatman-mooring-systems/",
+      "destination": "/engineering/straatman/",
+      "permanent": true
+    },
+    {
+      "source": "/sulphur((?:%2[Ff]|/).*)",
+      "destination": "/commodities/fertilizer-phosphate/sulphur/",
+      "permanent": true
+    },
+    {
+      "source": "/sustainable-aviation-fuel/",
+      "destination": "/commodities/petroleum-oilfield/",
+      "permanent": true
+    },
+    {
+      "source": "/urea/",
+      "destination": "/commodities/fertilizer-phosphate/urea/",
+      "permanent": true
+    },
+    {
+      "source": "/coconut-shell-charcoal/",
+      "destination": "/commodities/biomass/coconut-shell-charcoal/",
+      "permanent": true
+    },
+    {
+      "source": "/wood-chips/",
+      "destination": "/commodities/biomass/wood-chips/",
+      "permanent": true
+    },
+    {
+      "source": "/dap/",
+      "destination": "/commodities/fertilizer-phosphate/dap/",
+      "permanent": true
+    },
+    {
+      "source": "/phosphoric-acid/",
+      "destination": "/commodities/fertilizer-phosphate/phosphoric-acid/",
+      "permanent": true
+    },
+    {
+      "source": "/sulphur/",
+      "destination": "/commodities/fertilizer-phosphate/sulphur/",
+      "permanent": true
+    },
+    {
+      "source": "/sulphuric-acid/",
+      "destination": "/commodities/fertilizer-phosphate/sulphuric-acid/",
+      "permanent": true
+    },
+    {
+      "source": "/methanol/",
+      "destination": "/commodities/industrial-chemicals/methanol/",
+      "permanent": true
+    },
+    {
+      "source": "/calcined-pet-coke/",
+      "destination": "/commodities/metallurgical-reductants/calcined-pet-coke/",
+      "permanent": true
+    },
+    {
+      "source": "/graphite-pet-coke/",
+      "destination": "/commodities/metallurgical-reductants/graphite-pet-coke/",
+      "permanent": true
+    },
+    {
+      "source": "/metallurgical-coke/",
+      "destination": "/commodities/metallurgical-reductants/metallurgical-coke/",
+      "permanent": true
+    },
+    {
+      "source": "/semi-coke/",
+      "destination": "/commodities/metallurgical-reductants/semi-coke/",
+      "permanent": true
+    },
+    {
+      "source": "/base-oil/",
+      "destination": "/commodities/petroleum-oilfield/base-oil/",
+      "permanent": true
+    },
+    {
+      "source": "/mono-ammonium-phosphate/",
+      "destination": "/commodities/fertilizer-phosphate/map/",
+      "permanent": true
+    }
   ]
 }
