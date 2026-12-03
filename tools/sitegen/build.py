@@ -496,7 +496,7 @@ html.hx-enter body::after{{content:"";position:fixed;inset:0;z-index:10000;backg
 {body}
 </main>
 <div id="site-footer"></div>
-<script src="/assets/site-header.js?v=1126a" defer></script>
+<script src="/assets/site-header.js?v=1203a" defer></script>
 <script src="/assets/deco-lines.js?v=6" defer></script>
 <script src="/assets/words.js?v=3" defer></script>
 <script src="/assets/site-footer.js?v=1126a" defer></script>
@@ -548,11 +548,12 @@ def build_commodities_hub():
     # the client's twelve logos, in their order (WhatsApp sheet, 2026-11-12), each company's own file in its own colours
     # (user: "go online find their logo ... can be the correct colour"); sources are listed in assets/partners/SOURCES.md.
     # Aidreo's site was unreachable; its logo is the colour picture the client sent, with the sky background cut out.
-    PARTNERS = [("jewe-wani.png", "Jewe Wani Holdings"), ("vale.svg", "Vale"), ("pertamina.svg", "Pertamina"), ("harita.png", "Harita Group"), ("burgaz.png", "Burgaz Ventures"), ("petronas.svg", "Petronas"),
-                ("wijaya-pura.png", "PT. Wijaya Pura"), ("indevco.png", "Indevco"), ("pvfcco.png", "PetroVietnam PVFCCo"), ("hessman-energy.png", "Hessman Energy"), ("arkema.svg", "Arkema"), ("aidreo.png", "Aidreo")]
+    PARTNERS = C.PARTNERS   # (picture, company, id): content.py, plus any the website editor added (apply_cms_lists)
     # five across, two rows (client, 2026-11-12): ten show at a time and the other two swap in at random (arrive.js reads data-logos)
-    cells = "".join(f'<div class="pcell" data-i="{i}"><i class="x tl"></i><i class="x tr"></i><i class="x bl"></i><i class="x br"></i><img class="plogo plogo-{f.split(".")[0]}" src="/assets/partners/{f}?v=3" alt="{esc_attr(name)}" loading="lazy" decoding="async"></div>' for i, (f, name) in enumerate(PARTNERS[:10]))
-    all_logos = _html.escape(_json.dumps([[f, name] for f, name in PARTNERS], ensure_ascii=False), quote=True)
+    # ten cells at most; fewer logos leave empty cells so the wall stays in full rows of five
+    cells = "".join(f'<div class="pcell" data-i="{i}"><i class="x tl"></i><i class="x tr"></i><i class="x bl"></i><i class="x br"></i><img class="plogo plogo-{pid}" src="{src}" alt="{esc_attr(name)}" loading="lazy" decoding="async"></div>' for i, (src, name, pid) in enumerate(PARTNERS[:10]))
+    cells += '<div class="pcell pcell-empty" aria-hidden="true"><i class="x tl"></i><i class="x tr"></i><i class="x bl"></i><i class="x br"></i></div>' * ((-min(len(PARTNERS), 10)) % 5)
+    all_logos = _html.escape(_json.dumps([{"src": src, "name": name, "id": pid} for src, name, pid in PARTNERS], ensure_ascii=False), quote=True)
     # hero: the bulk port at dusk, edge to edge, with the headline pushed to the left over the sky (user, 2026-11-06)
     body = [f'''<section class="arrive com-arrive" id="partners" aria-label="Partners">
   <div class="com-hero"><video class="com-hero-vid" muted playsinline preload="auto" poster="/assets/commodities/crane-loop.jpg" aria-label="A harbour crane loading jumbo bags onto a ship at dusk"><source media="(max-width: 720px)" src="/assets/commodities/crane-loop-m.mp4" type="video/mp4"><source src="/assets/commodities/crane-loop.mp4" type="video/mp4"></video>
@@ -586,7 +587,7 @@ def build_commodities_hub():
     write("/commodities/index.html", page("Commodities Supply", meta_desc(H["lead"]), "\n".join(body),
         # the group screens' type (client, 2026-11-11): League Spartan names, Inter lines, Courier Prime "View product"
         head_tags='<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap" rel="stylesheet">\n',
-        body_scripts='<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n<script src="/assets/cscroll.js?v=1117b" defer></script>\n<script src="/assets/cs-marks.js?v=22" defer></script>\n<script src="/assets/arrive.js?v=1112d" defer></script>\n<script src="/assets/markets.js?v=3" defer></script>\n'))
+        body_scripts='<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n<script src="/assets/cscroll.js?v=1117b" defer></script>\n<script src="/assets/cs-marks.js?v=22" defer></script>\n<script src="/assets/arrive.js?v=1203b" defer></script>\n<script src="/assets/markets.js?v=4" defer></script>\n'))
 
 
 def build_group(g):
@@ -977,7 +978,7 @@ def product_body(p):
             res += f'<p class="pp-region">{esc(Rs["region"])}</p>'
         if pics:
             pm = " pm" if len(pics) == 2 and pics[1][0].endswith("-map.jpg") else ""
-            res += f'<div class="pp-pics n{len(pics)}{pm}">' + "".join(f'<img src="{s}?v=2" alt="{esc_attr(a)}" loading="lazy" decoding="async">' for s, a in pics) + "</div>"
+            res += f'<div class="pp-pics n{len(pics)}{pm}">' + "".join(f'<img src="{s}?v=3" alt="{esc_attr(a)}" loading="lazy" decoding="async">' for s, a in pics) + "</div>"
         bar = Rs.get("bar")
         if bar:
             segs = "".join(f'<span style="width:{v}%;background:{c}"></span>' for _, v, c in bar["parts"])
@@ -1009,9 +1010,23 @@ def product_body(p):
         drops.append((0 if t == "Source of origin" else .5 if t == "How we supply" else 3 if t == "Packaging" else 4, t, html))
     if dist:
         drops.append((3, "Distribution", f"<p>{esc(dist)}</p>"))
+    # Source of origin on every product, first in the list (client, 2026-12-03): the main origins from the client's trade
+    # map, and where the product has no words of its own about its source, an empty line the editors fill in the website
+    # editor. While it still reads "[...]" it stays hidden (the script under the resources block).
+    origins = f'<p class="pp-origins"><b>Main origins worldwide:</b> {esc(P["origins"])}</p>' if P.get("origins") else ""
+    slot = f'<p class="pp-slot">[Our source for {esc(title)}: the mine, plant or port it comes from. Type it here in the website editor; this line stays hidden until then.]</p>'
+    have = next((i for i, d in enumerate(drops) if d[1] == "Source of origin"), None)
+    if have is None:
+        drops.append((0, "Source of origin", slot + origins))
+    else:
+        drops[have] = (0, "Source of origin", drops[have][2] + origins)
     drops.sort(key=lambda d: d[0])
     res += '<div class="pp-drops">' + "".join(pp_drop(t, h) for _, t, h in drops) + "</div>"
-    blocks.append(f'<section class="pp-sec pp-res" id="resources"{" data-standin=" + chr(34) + "sulphur" + chr(34) if standin else ""}><h2 class="pp-h">Product resources</h2>{res}</section>')
+    # the empty line hides while it still reads "[...]", and its drop-down too when nothing else is in it
+    slot_js = ("<script>document.querySelectorAll('.pp-slot').forEach(p => { const f = () => { p.hidden = p.textContent.trim().startsWith('[');"
+               " const b = p.parentElement, d = b && b.closest('.pp-drop'); if (d) d.hidden = ![...b.children].some(c => !c.hidden); };"
+               " f(); new MutationObserver(f).observe(p, { characterData: true, childList: true, subtree: true }); });</script>")
+    blocks.append(f'<section class="pp-sec pp-res" id="resources"{" data-standin=" + chr(34) + "sulphur" + chr(34) if standin else ""}><h2 class="pp-h">Product resources</h2>{res}{slot_js}</section>')
     # the two glowing lines run down the Product types section (or the Key features one) to the points where the lines
     # of the closing band start (client, 2026-11-12; assets/product-lines.js)
     for i, b in enumerate(blocks):
@@ -1106,7 +1121,7 @@ def build_engineering_hub():
     body.append(cta(H["cta_h"], ENG_CTA_P, "engineering"))
     # (the cone fender line drawing under the hero was tried and removed, user 2026-11-06; eng-draw.html is kept, unused)
     scripts = ('<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n'
-               '<script src="/assets/arrive.js?v=1112d" defer></script>\n<script src="/assets/eng.js?v=2611a" defer></script>\n')
+               '<script src="/assets/arrive.js?v=1203b" defer></script>\n<script src="/assets/eng.js?v=2611a" defer></script>\n')
     write("/engineering/index.html", page("Engineering Solutions", meta_desc(H["lead"]), "\n".join(body), body_scripts=scripts, body_class="eng"))
 
 
@@ -1463,9 +1478,8 @@ ABOUT_CSS = """
 .tg-cell:hover .tg-meta b { color: #fff; }
 .tg-cell:hover .tg-meta span { color: rgba(255,255,255,.86); }
 @media (max-width: 900px) {
-  .tg-grid { grid-template-columns: repeat(2, 1fr); width: calc(100% - 32px); }
-  .tg-empty { display: none; }
-  .tg-pic { padding: 5px; } .tg-meta { padding: 14px 8px 16px; } .tg-meta b { font-size: 14px; } .tg-meta span { font-size: 11.5px; } .tg-meta small { font-size: 11.5px; }
+  .tg-grid { width: calc(100% - 24px); }   /* still three to a row on phones (client, 2026-12-03: always rows of three) */
+  .tg-pic { padding: 4px; } .tg-meta { padding: 10px 4px 12px; gap: 3px; } .tg-meta b { font-size: 12px; line-height: 1.25; } .tg-meta span { font-size: 10px; line-height: 1.3; } .tg-meta small { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .tg-slide img { transform: none; transition: none; } }
 
@@ -1604,10 +1618,12 @@ def build_about():
 </section>'''
 
     # the team lookbook: everyone in one line (team-lookbook.js), a part of the globe at the side (team-globe.js)
-    people = [dict(name=n, role=r, entity=e, slug=slug, office=o, city=A["office_pins"][o][0], country=A["office_pins"][o][1],
+    people = [dict(name=n, role=r, entity=e, slug=slug, cut=cut_of(slug), office=o, city=A["office_pins"][o][0], country=A["office_pins"][o][1],
                    lat=A["office_pins"][o][2], lon=A["office_pins"][o][3], blurb=b) for n, r, e, slug, o, b in A["team"]]
     arrow = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="{"M4 12h16M13 5l7 7-7 7" if d > 0 else "M20 12H4M11 5l-7 7 7 7"}"/></svg>'
-    fallback = "".join(f'<li><b>{esc(n)}</b>: {esc(r)}, {esc(e)}</li>' for n, r, e, _, _, _ in A["team"])
+    # name, role and company each in their own tag, so the website editor's Name / Role / Entity boxes change these too
+    # (as ": role, company" it was a separate box that only shows with JavaScript off)
+    fallback = "".join(f'<li><b>{esc(n)}</b>: <span>{esc(r)}</span>, <span>{esc(e)}</span></li>' for n, r, e, _, _, _ in A["team"])
     team_title = re.sub(r"\[(.+?)\]", r"<em>\1</em>", _html.escape(A["team_h"], quote=False))
     body.append(f'''<section class="section tl" id="team" data-people="{_html.escape(json.dumps(people, ensure_ascii=False), quote=True)}">
   <div class="tl-head"><h2 class="tl-title">{team_title}</h2><p class="tl-fill">{esc(A["team_lead"])}</p></div>
@@ -1664,7 +1680,7 @@ def build_about():
         try:
             import numpy as _np
             from PIL import Image as _Im
-            a = _np.array(_Im.open(os.path.join(ROOT, f"assets/team/cut/{slug}.webp")).convert("RGBA"))[..., 3]
+            a = _np.array(_Im.open(os.path.join(ROOT, cut_of(slug).split("?")[0].lstrip("/"))).convert("RGBA"))[..., 3]
             top = _np.where((a > 128).sum(1) > 8)[0][0] / a.shape[0]
         except Exception:
             top = 0.05
@@ -1679,7 +1695,7 @@ def build_about():
         if f.get("dx"): out += f";--dx:{f['dx']}%"
         return out
     cells = "".join(f'''<li class="tg-cell">{cross("tl")}{cross("tr")}{cross("bl")}{cross("br")}
-  <div class="tg-pic"><div class="tg-slide"><img src="/assets/team/cut/{slug}.webp?v=3" alt="{esc_attr(n)}" loading="lazy" decoding="async" width="900" height="781" style="{tg_style(slug)}"></div></div>
+  <div class="tg-pic"><div class="tg-slide"><img src="{cut_of(slug)}" alt="{esc_attr(n)}" loading="lazy" decoding="async" width="900" height="781" style="{tg_style(slug)}"></div></div>
   <div class="tg-meta"><b>{esc(n)}</b><span>{esc(r)}</span></div></li>''' for n, r, e, slug, _, _ in A["team"])   # two lines: name and title (client, 2026-11-10)
     our_team = f'''<section class="section tg" id="our-team">
   <div class="wrap section-head tg-head"><p class="eyebrow">Our team</p><h2>Management Team</h2></div>
@@ -1700,7 +1716,7 @@ def build_about():
     body.append(cta(A["cta_h"], A["cta_p"], "general"))
     head_tags = ('<script type="importmap">{ "imports": { "three": "/assets/vendor/three.module.js?v=160", '
                  '"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>\n')
-    scripts = '<script src="/assets/team-lookbook.js?v=13" defer></script>\n<script src="/assets/voyage.js?v=10" defer></script>\n<script type="module" src="/assets/team-globe.js?v=16"></script>\n'
+    scripts = '<script src="/assets/team-lookbook.js?v=14" defer></script>\n<script src="/assets/voyage.js?v=10" defer></script>\n<script type="module" src="/assets/team-globe.js?v=16"></script>\n'
     write("/about/index.html", page("About", meta_desc(A["story"][0]), "\n".join(body), extra_head=ABOUT_CSS, head_tags=head_tags, body_scripts=scripts))
 
 
@@ -1830,9 +1846,10 @@ def build_contact():
     body = []
     body.append(f"""<section class="hero pr-hero contact-hero"><div class="media"><img src="/assets/contact-office.jpg?v=2"{phone_srcset("/assets/contact-office.jpg?v=2")} alt="The HexaHessman office" fetchpriority="high"></div>
 <div class="wrap">{crumbs([("Home", "/"), ("Contact", None)])}<p class="eyebrow">{esc(K["eyebrow"])}</p><h1>{esc(K["h1"])}</h1><p class="lead">{esc(K["lead"])}</p></div></section>""")   # their office photo (from hexahessman.com's about page)
-    team = [{"name": n, "role": r, "slug": s, "office": o} for n, r, e, s, o, _ in C.ABOUT["team"]]   # everyone in each office, Singapore included (user, 2026-11-06)
+    team = [{"name": n, "role": r, "slug": s, "cut": cut_of(s), "office": o} for n, r, e, s, o, _ in C.ABOUT["team"]]   # everyone in each office, Singapore included (user, 2026-11-06)
     team += [{"name": n, "role": r, "slug": s, "office": o, "nophoto": True} for n, r, s, o in K.get("people_only_here", [])]   # listed in their office's card, no cutout
-    body.append(f'<section id="globe" class="globe" data-people="{_html.escape(json.dumps(team, ensure_ascii=False), quote=True)}"></section>')   # the office globe, under the photo hero
+    # data-arrange: each office's list order, who stands in the photo line and who in front (content.CONTACT_ARRANGE, or the website editor's)
+    body.append(f'<section id="globe" class="globe" data-people="{_html.escape(json.dumps(team, ensure_ascii=False), quote=True)}" data-arrange="{_html.escape(json.dumps(C.CONTACT_ARRANGE), quote=True)}"></section>')   # the office globe, under the photo hero
 
     groups_opts = "".join(f'<option>{esc(g["name"])}</option>' for g in C.GROUPS)
     principal_opts = "".join(f'<option>{esc(p["name"])}</option>' for p in C.PRINCIPALS if p["slug"] not in HIDDEN_PRINCIPALS)
@@ -1903,7 +1920,7 @@ def build_contact():
     body.append(CONTACT_JS)
     head_tags = ('<script type="importmap">{ "imports": { "three": "/assets/vendor/three.module.js?v=160", '
                  '"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>\n')
-    body_scripts = '<script type="module" src="/assets/globe.js?v=27"></script>\n'
+    body_scripts = '<script type="module" src="/assets/globe.js?v=28"></script>\n'
     write("/contact/index.html", page("Contact", meta_desc(K["lead"]), "\n".join(body), extra_head=CONTACT_CSS,
                                       head_tags=head_tags, body_scripts=body_scripts))
 
@@ -1922,7 +1939,124 @@ def build_404():
     write("/404.html", page("Page not found", "The page you are looking for has moved or does not exist.", body))
 
 
+TEAM_CUT = {}   # person -> their cut-out photo, when the website editor gave them a new one
+
+
+def cut_of(slug):
+    """a team member's cut-out photo (the same file for the About grid, the About line and the Contact globe)"""
+    return TEAM_CUT.get(slug) or f"/assets/team/cut/{slug}.webp?v=3"
+
+
+def cms_list_edits():
+    """people and partner logos added or taken off in the website editor: data/cms.json edits with scope @team / @partners
+    (o = "add:<id>" with the details as JSON in t, or "remove:<id>"), oldest first"""
+    try:
+        with open(os.path.join(ROOT, "data", "cms.json"), encoding="utf-8") as f:
+            d = json.load(f)
+    except Exception:
+        return {}
+    out = {}
+    for e in d.get("edits") or []:
+        if e.get("scope") in ("@team", "@partners") and isinstance(e.get("o"), str):
+            out.setdefault(e["scope"], []).append(e)
+    return out
+
+
+def cms_file(src):
+    """an uploaded photo as a local file: a site path (pulled into assets/cms/ by tools/cms/pull.py) or a draft-mode data link"""
+    import base64, io
+    m = re.match(r"data:image/[\w+.-]+;base64,(.*)", src or "", re.S)
+    if m:
+        return io.BytesIO(base64.b64decode(m.group(1)))
+    p = os.path.join(ROOT, (src or "").split("?")[0].lstrip("/"))
+    return p if src and src.startswith("/") and os.path.isfile(p) else None
+
+
+def make_cut(slug, src):
+    """a new team member's cut-out photo, framed like the others: 900 x 781, the figure standing on the bottom edge, centred
+    (the grid then lines every head up by itself, head_scale in build_about). Returns False when there is no usable photo."""
+    try:
+        from PIL import Image as _Im
+        f = cms_file(src)
+        if f is None:
+            return False
+        im = _Im.open(f).convert("RGBA")
+        box = im.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
+        if not box:
+            return False
+        im = im.crop(box)
+        W, H = 900, 781
+        s = min(860 / im.width, 745 / im.height)
+        im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), _Im.LANCZOS)
+        out = _Im.new("RGBA", (W, H), (0, 0, 0, 0))
+        out.paste(im, ((W - im.width) // 2, H - im.height), im)
+        os.makedirs(os.path.join(ROOT, "assets/team/cut"), exist_ok=True)
+        out.save(os.path.join(ROOT, f"assets/team/cut/{slug}.webp"), "WEBP", quality=88, method=6)
+        return True
+    except Exception as e:
+        print("cms: team photo for", slug, "could not be used:", e)
+        return False
+
+
+def apply_cms_lists():
+    """put the editors' added and removed people (About team, Contact globe) and partner logos into the content"""
+    L = cms_list_edits()
+    pins = C.ABOUT["office_pins"]
+    # the team: the editor saves the whole list as one change (o "team"): every person in order, with name, job title,
+    # company, office, description, a new photo if one was chosen, and whether they are hidden; plus the Contact globe
+    # arrangement. Without it the site's own list stands (content.py), hidden people left out.
+    st = next((e for e in reversed(L.get("@team", [])) if e["o"] == "team"), None)
+    try:
+        st = json.loads(st["t"]) if st else None
+    except Exception:
+        st = None
+    if st and isinstance(st.get("people"), list):
+        team = []
+        for v in st["people"]:
+            pid = re.sub(r"[^a-z0-9-]", "", str(v.get("id", "")).lower())
+            if not pid or v.get("hidden") or not str(v.get("name", "")).strip():
+                continue
+            if v.get("photo"):   # a new photo: its own file name, so no browser keeps showing the old one
+                import hashlib
+                name = pid + "-" + hashlib.sha1(str(v["photo"]).encode()).hexdigest()[:8]
+                if make_cut(name, v["photo"]):
+                    TEAM_CUT[pid] = f"/assets/team/cut/{name}.webp"
+            if not os.path.isfile(os.path.join(ROOT, cut_of(pid).split("?")[0].lstrip("/"))):
+                continue   # no photo for this person: they cannot stand in the line or the grid
+            blurb = v.get("blurb") or []
+            blurb = [t.strip() for t in (blurb.split("\n") if isinstance(blurb, str) else blurb) if str(t).strip()]
+            team.append((v["name"].strip(), str(v.get("role") or "").strip(), str(v.get("entity") or "").strip(), pid,
+                         v.get("office") if v.get("office") in pins else "sg", blurb))
+        C.ABOUT["team"] = team
+        if isinstance(st.get("contact"), dict):
+            C.CONTACT_ARRANGE = {k: v for k, v in st["contact"].items() if k in pins and isinstance(v, dict)}
+    gone = {e["o"][7:] for e in L.get("@partners", []) if e["o"].startswith("remove:")}
+    logos = [x for x in C.PARTNERS if x[2] not in gone]
+    for e in L.get("@partners", []):
+        if not e["o"].startswith("add:") or e["o"][4:] in gone:
+            continue
+        try:
+            v = json.loads(e.get("t") or "{}")
+        except Exception:
+            continue
+        src = v.get("logo") or ""
+        if src.startswith("data:"):   # draft mode: keep the picture as a file
+            import hashlib, base64
+            m = re.match(r"data:image/([\w+.-]+);base64,(.*)", src, re.S)
+            if not m:
+                continue
+            raw = base64.b64decode(m.group(2)); ext = {"jpeg": "jpg", "svg+xml": "svg"}.get(m.group(1), m.group(1))
+            src = f"/assets/cms/{hashlib.sha1(raw).hexdigest()[:12]}.{ext}"
+            os.makedirs(os.path.join(ROOT, "assets/cms"), exist_ok=True)
+            with open(os.path.join(ROOT, src.lstrip("/")), "wb") as f:
+                f.write(raw)
+        if src.startswith("/") and os.path.isfile(os.path.join(ROOT, src.split("?")[0].lstrip("/"))) and v.get("name"):
+            logos.append((src, v["name"].strip(), e["o"][4:]))
+    C.PARTNERS = logos
+
+
 def main():
+    apply_cms_lists()
     build_commodities_hub()
     for g in C.GROUPS:
         build_group(g)

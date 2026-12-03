@@ -52,8 +52,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
 
 /* brand */
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
-.brand__mark { width: 26px; height: 26px; border-radius: 7px; background: var(--dark); position: relative; flex: none; }
-.brand__mark::after { content: ""; position: absolute; inset: 7px; border: 2px solid #fff; border-radius: 2px; transform: rotate(45deg) scale(.8); }
+.brand__mark { width: 26px; height: 26px; border-radius: 6px; background: url(/assets/favicon.svg?v=2) center / cover no-repeat; flex: none; }   /* the HexaHessman H, as in the browser tab (client, 2026-12-03) */
 .brand--lg { font-size: 19px; }
 
 /* layout */
@@ -266,3 +265,50 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
 .fontcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 @media (max-width: 1180px) { .fontgrid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .fontcard__top { flex-direction: column; } .fontcard__top select { width: 100%; } }
+
+/* saved changes that no longer match the website (dashboard) */
+.card.lost { border-color: #f3e2b3; background: #fffdf6; margin-bottom: 18px; }
+.card.lost .card__head h2 { color: #6b4e00; }
+.card.lost .act { grid-template-columns: minmax(0, 1fr) auto; }
+.card.lost .act .meta { grid-column: 1; }
+.card.lost .card__body { padding-bottom: 4px; }
+
+/* Management team and Partner logos (lists the editors add to and take from) */
+.plist { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 22px; }
+.plist--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.plist__h { font-size: 15px; margin: 8px 0 12px; color: var(--mute); }
+.pcard { position: relative; display: grid; gap: 3px; align-content: start; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
+.pcard b { font-size: 14px; margin-top: 6px; }
+.pcard.gone { opacity: .5; }
+.pcard__img { position: relative; aspect-ratio: 1; border-radius: 10px; background: #0F2A1E center bottom / contain no-repeat; }
+.pcard__img--logo { aspect-ratio: 3 / 2; background-color: #fff; background-position: center; background-size: 72% auto; border: 1px solid var(--line); }
+.pcard__img .badge { position: absolute; left: 8px; top: 8px; }
+.pcard .btn, .pcard__btns { margin-top: 8px; justify-self: start; }
+.pcard__btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.pcard__btns .btn { margin-top: 0; }
+.pcard--empty { border-style: dashed; background: transparent; place-items: center; min-height: 160px; color: var(--faint); }
+.pnew { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.pnew .pcard__img { width: 120px; flex: none; }
+.pnew .pcard__img--logo { width: 150px; }
+@media (max-width: 900px) { .plist--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .plist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Management team: order, drag, Contact globe arrangement, offices */
+.banner--in { margin: 0 0 16px; }
+.pcard[draggable=true] { cursor: grab; }
+.pcard.dragging { opacity: .4; }
+.pcard.drop-l { box-shadow: -4px 0 0 #1d1d1f; }
+.pcard.drop-r { box-shadow: 4px 0 0 #1d1d1f; }
+.pcard__n { position: absolute; right: 8px; top: 8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: rgba(255,255,255,.9); color: #1d1d1f; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+.pcard__btns .iconbtn { width: 30px; height: 30px; }
+.iconbtn.flip svg { transform: rotate(180deg); }
+.iconbtn.up svg { transform: rotate(90deg); }
+.iconbtn.down svg { transform: rotate(-90deg); }
+.cgrp { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.cgrp:first-of-type { border-top: 0; }
+.crow { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto auto auto; gap: 10px; align-items: center; font-size: 13px; }
+.crow__n { color: var(--faint); font-size: 12px; }
+.crow label { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+.offgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; margin-top: 10px; }
+.offbox { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.offbox .field { margin: 0; }
+@media (max-width: 760px) { .offgrid { grid-template-columns: 1fr; } .crow { display: flex; flex-wrap: wrap; gap: 6px 12px; } .crow__who { flex: 1 1 70%; } }

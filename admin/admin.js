@@ -47,6 +47,9 @@ const ICONS = {
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.5 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.5-3.6-8.5S9.5 6.1 12 3.5z"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const ic = n => `<i data-i="${n}"><svg viewBox="0 0 24 24">${ICONS[n] || ""}</svg></i>`;
 const paintIcons = (root = document) => $$("i[data-i]:empty", root).forEach(el => { el.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[el.dataset.i] || ""}</svg>`; });
@@ -92,7 +95,7 @@ const loadSeed = async () => {
   IMGUSE = {};
   for (const p of SEED.pages) for (const im of p.images) (IMGUSE[im.o] = IMGUSE[im.o] || { o: im.o, t: im.t, kind: im.kind, pages: [] }).pages.push(p.url);
 };
-const pageName = url => url === "@fonts" ? "Fonts" : (BYURL[url] && BYURL[url].title) || url;
+const pageName = url => url === "@fonts" ? "Fonts" : url === "@team" ? "Management team" : url === "@partners" ? "Partner logos" : (BYURL[url] && BYURL[url].title) || url;
 const whereText = (k, url) => {
   const w = (F(k).where || []).filter(u => u !== url);
   if (!w.length) return "";
@@ -210,6 +213,7 @@ function changeLine(h) {
   const where = h.page && h.scope !== "@fonts" ? " · " + pageName(h.page) : "";
   try {
     if (h.scope === "@fonts") return fontLine(h);
+    if (isList(h.scope)) return listLine(h);
     if (h.kind === "image") return (h.after ? (isVid(h.after) ? "Video put in" : "Photo replaced") : "Photo set back to the original") + where;
   } catch (e) {}
   return (h.after == null ? `Set back: “${cut(h.o, 34)}”` : `“${cut(h.after, 40)}”`) + where;
@@ -275,6 +279,7 @@ const route = () => {
   if (path === "/page" && (q.get("u") || "").startsWith("@")) $('#nav a[data-r="pages"]').classList.remove("on");
   $("#app").classList.remove("sideopen");
   window.scrollTo(0, 0);
+  view().onclick = null; view().onchange = null;   // the team and logo screens set their own
   if (path === "/pages") return viewPages(q);
   if (path === "/page") return viewEditor(q.get("u"), q.get("k"));
   if (path === "/shared") return viewShared();
@@ -282,6 +287,8 @@ const route = () => {
   if (path === "/fonts") return viewFonts();
   if (path === "/activity") return viewActivity();
   if (path === "/team") return viewTeam();
+  if (path === "/people") return viewPeople();
+  if (path === "/logos") return viewLogos();
   if (path === "/search") return viewSearch(q.get("q") || "");
   return viewDashboard();
 };
@@ -325,6 +332,7 @@ async function viewDashboard() {
       <div class="stat"><span>Waiting to publish</span><b>${pending()}</b><span class="chip-ic">${ic("send")}</span></div>
       <div class="stat"><span>Last published</span><b style="font-size:18px;padding-top:5px">${esc(ago(lastPublish() && lastPublish().created_at))}</b><span class="chip-ic">${ic("clock")}</span></div>
     </div>
+    ${lostBox()}
     <div class="grid3">
       <div class="card"><div class="card__head"><h2>Pages edited</h2><a class="iconbtn" href="#/pages" aria-label="All pages">${ic("arrow")}</a></div>
         <div class="card__body">
@@ -343,11 +351,37 @@ async function viewDashboard() {
           <div class="bars-x">${days.map((d, i) => `<span>${i % 2 ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>`).join("")}</div>
         </div></div>
       <div class="card"><div class="card__head"><h2>Recent activity</h2><a class="iconbtn" href="#/activity" aria-label="Activity">${ic("arrow")}</a></div>
-        <div class="res">${HIST.slice(0, 5).map(h => `<a href="${h.scope === "@fonts" ? "#/fonts" : h.page ? "#/page?u=" + encodeURIComponent(h.page) : "#/activity"}"><span class="txt">${h.scope === "@fonts" ? esc(fontLine(h)) : h.kind === "image" ? "Photo replaced" : esc((h.after ?? h.o).slice(0, 70))}</span><span class="meta">${esc(h.page ? pageName(h.page) : "")} · ${esc(ago(h.at))}${h.after == null ? " · undone" : ""}</span></a>`).join("") || '<div class="empty">No changes yet. Pick a page and click any words to change them.</div>'}</div></div>
+        <div class="res">${HIST.slice(0, 5).map(h => `<a href="${h.scope === "@fonts" ? "#/fonts" : h.scope === "@team" ? "#/people" : h.scope === "@partners" ? "#/logos" : h.page ? "#/page?u=" + encodeURIComponent(h.page) : "#/activity"}"><span class="txt">${h.scope === "@fonts" ? esc(fontLine(h)) : isList(h.scope) ? esc(listLine(h)) : h.kind === "image" ? "Photo replaced" : esc((h.after ?? h.o).slice(0, 70))}</span><span class="meta">${esc(h.page ? pageName(h.page) : "")} · ${esc(ago(h.at))}${h.after == null ? " · undone" : ""}</span></a>`).join("") || '<div class="empty">No changes yet. Pick a page and click any words to change them.</div>'}</div></div>
     </div>
     <div class="card"><div class="card__head"><h2>${ic("file")} All pages</h2></div>
       <div class="card__body">${pagesTable(SEED.pages)}</div></div>`;
-  paintIcons(view()); bindRows();
+  paintIcons(view()); bindRows(); bindLost();
+}
+/* saved changes whose original words or photo are no longer on the website (the developer rewrote them since):
+   publishing them does nothing, so say so and let the editor make them again or clear them (2026-12-03) */
+const lostEdits = () => {
+  const words = new Set(Object.values(SEED.fields).map(f => f.o));
+  const pics = new Set(Object.keys(IMGUSE).map(o => o.split("?")[0]));
+  return [...EDITS.values()].filter(e => !String(e.scope).startsWith("@") && (e.kind === "image" ? !pics.has(String(e.o).split("?")[0]) : !words.has(e.o)));
+};
+function lostBox() {
+  const L = lostEdits();
+  if (!L.length) return "";
+  const cut = (t, n) => { t = norm(t); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+  return `<div class="card lost"><div class="card__head"><h2>${L.length > 1 ? L.length + " saved changes no longer match" : "1 saved change no longer matches"} the website</h2></div>
+    <div class="card__body"><p class="muted small">The words or photo ${L.length > 1 ? "these were" : "this was"} made to have since been rewritten on the website, so publishing ${L.length > 1 ? "them" : "it"} changes nothing. If ${L.length > 1 ? "they are" : "it is"} still wanted, open the page and make ${L.length > 1 ? "them" : "it"} again on the new words, then clear the old one here.</p></div>
+    <div class="res">${L.map((e, i) => `<div class="act"><span class="what">${e.kind === "image" ? "Photo change for " + esc(String(e.o).split("/").pop()) : `<s>${esc(cut(e.o, 90))}</s> → ${esc(cut(e.t, 120))}`}</span>
+      <button class="btn btn--sm" data-lost="${i}">Clear</button>
+      <span class="meta">${esc(e.page ? pageName(e.page) : "")}${e.scope !== "*" ? " only" : ""}${e.updated_at ? " · " + esc(ago(e.updated_at)) : ""}</span></div>`).join("")}</div></div>`;
+}
+function bindLost() {
+  const L = lostEdits();
+  $$("[data-lost]", view()).forEach(b => b.onclick = async () => {
+    const e = L[+b.dataset.lost];
+    if (!await confirmBox("Clear this saved change?", "It no longer matches anything on the website, so clearing it changes nothing you can see.", "Clear")) return;
+    try { await Store.remove(e.kind, e.o, e.scope); EDITS.delete(ek(e.kind, e.o, e.scope)); toast("Cleared."); viewDashboard(); }
+    catch (er) { toast("Could not clear: " + (er.message || er), "err"); }
+  });
 }
 const pagesTable = ps => `<div class="tablewrap"><table class="table"><thead><tr><th>${ic("file")}Page</th><th class="hide-s">${ic("layout")}Section</th><th class="hide-s">${ic("edit")}Texts</th><th class="hide-s">${ic("image")}Photos</th><th>${ic("globe")}Status</th></tr></thead><tbody>
   ${ps.map(p => `<tr data-go="#/page?u=${encodeURIComponent(p.url)}"><td class="t">${esc(p.title)}<span class="url">${esc(p.url.startsWith("@") ? "On every page" : p.url)}</span></td><td class="hide-s">${esc(p.area)}</td><td class="hide-s">${p.fields.length}</td><td class="hide-s">${p.images.length}</td><td>${statusDot(p)}</td></tr>`).join("")}
@@ -518,7 +552,7 @@ function pvMount(frame, p, url) {
     const idx = index();
     for (const [k, u] of keys) {
       const live = F(k).t, now = textNow(k, u === url ? url : u);
-      if (now !== live && idx.has(live)) for (const n of idx.get(live)) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), now);
+      if (now !== live) { if (idx.has(live)) { for (const n of idx.get(live)) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), now); } else pvReplace(doc, live, now); }
       PV.shown.set(k, now);
     }
     for (const im of p.images) { const now = imgNow(im.o, url); if (now !== im.t) pvMedia(doc, im.o, im.t, now); }
@@ -549,12 +583,25 @@ function pvMount(frame, p, url) {
     focusField(k);
   }, true);
 }
+/* swap words in the preview. Most headings and paragraphs fade in word by word (assets/words.js wraps each word in its
+   own tag), so when no single run of text matches, the smallest tags whose whole text matches get the new words. */
+function pvReplace(doc, before, now) {
+  let hit = 0;
+  const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (norm(n.nodeValue) === before) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), now); hit++; }
+  if (hit) return hit;
+  for (const el of doc.body.querySelectorAll("*")) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|svg)$/i.test(el.tagName) || norm(el.textContent) !== before) continue;
+    if ([...el.children].some(c => norm(c.textContent) === before)) continue;   // a tag inside holds all of it: change that one
+    el.textContent = now; hit++;
+  }
+  return hit;
+}
 function pvSetText(k, url, value) {
   if (!PV || !PV.doc) return;
   const before = PV.shown.has(k) ? PV.shown.get(k) : F(k).t, now = norm(value) || F(k).o;
   if (before === now) return;
-  const w = PV.doc.createTreeWalker(PV.doc.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = w.nextNode());) if (norm(n.nodeValue) === before) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), now);
+  pvReplace(PV.doc, before, now);
   // a Google map whose place is this box: show the new place (after a short pause, so it doesn't reload on every key)
   $$("iframe[src*='google.']", PV.doc).forEach(f => {
     try { const u = new URL(f.src); if (!/\/maps/.test(u.pathname) || norm(u.searchParams.get("q") || "") !== before) return;
@@ -708,6 +755,265 @@ function viewFonts() {
   });
 }
 
+/* ---------- people and partner logos: lists the editors can add to and take from (client, 2026-12-03) ----------
+   Saved like a word change with scope "@team" or "@partners": o "add:<id>" with the details as JSON in t, or
+   o "remove:<id>" with t "1". tools/sitegen/build.py (apply_cms_lists) puts them into the pages on publish. */
+const isList = sc => sc === "@team" || sc === "@partners";
+const LISTS = () => SEED.lists || { team: [], offices: [], entities: [], partners: [], live: [] };
+const parseJ = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+function listWith(sc, edits) {
+  const base = sc === "@team" ? LISTS().team : LISTS().partners;
+  const gone = new Set(edits.filter(e => e.o.startsWith("remove:")).map(e => e.o.slice(7)));
+  const out = base.filter(x => !gone.has(x.id)).map(x => Object.assign({ base: true }, x));
+  for (const e of edits) if (e.o.startsWith("add:") && !gone.has(e.o.slice(4))) { const v = parseJ(e.t); if (v) out.push(Object.assign({ id: e.o.slice(4), added: true }, v)); }
+  return out;
+}
+const listNow = sc => listWith(sc, [...EDITS.values()].filter(e => e.scope === sc));
+const listLive = sc => listWith(sc, (LISTS().live || []).filter(e => e.scope === sc));
+function listLine(h) {
+  if (h.o === TEAM_O) return "Management team: " + teamLine(h.before, h.after);
+  const what = h.scope === "@team" ? "person" : "logo";
+  if (h.o.startsWith("add:")) { const v = parseJ(h.after ?? h.before) || {}; return h.after != null ? `Add ${what}: ${v.name || ""}` : `Cancelled adding ${v.name || "a " + what}`; }
+  const id = h.o.slice(7), x = (h.scope === "@team" ? LISTS().team : LISTS().partners).find(y => y.id === id) || {};
+  return h.after != null ? `Take off ${what}: ${x.name || id}` : `Kept ${what}: ${x.name || id}`;
+}
+async function setList(sc, o, t) {
+  const key = ek("text", o, sc), before = EDITS.has(key) ? EDITS.get(key).t : null;
+  if (before === t) return;
+  saving++; saveState("Saving…");
+  try {
+    if (t == null) { await Store.remove("text", o, sc); EDITS.delete(key); }
+    else { const row = { kind: "text", o, t, scope: sc, page: sc }; await Store.upsert(row); EDITS.set(key, Object.assign({ updated_at: new Date().toISOString(), updated_by: ME.email }, row)); }
+    const h = { kind: "text", o, scope: sc, page: sc, before, after: t, at: new Date().toISOString(), by: ME.email };
+    HIST.unshift(h); await Store.addHistory(h);
+    saveState("All changes saved", true);
+  } catch (e) { console.error(e); saveState(""); toast("Could not save: " + (e.message || e), "err"); }
+  finally { saving--; refreshPub(); }
+}
+/* take an item off (or back): an added one loses its "add" row, one of the site's own gets a "remove" row */
+async function listToggle(sc, id, keep) {
+  if (EDITS.has(ek("text", "add:" + id, sc)) && !keep) return setList(sc, "add:" + id, null);
+  return setList(sc, "remove:" + id, keep ? null : "1");
+}
+const listId = name => (String(name).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item") + "-" + Date.now().toString(36).slice(-4);
+function listCards(sc, cols, card) {
+  const now = listNow(sc), live = listLive(sc), liveIds = new Set(live.map(x => x.id)), nowIds = new Set(now.map(x => x.id));
+  const going = live.filter(x => !nowIds.has(x.id));
+  const badge = x => !liveIds.has(x.id) ? '<span class="badge">Not published</span>' : "";
+  const empty = (cols - now.length % cols) % cols;
+  return `<div class="plist plist--${cols}">${now.map(x => card(x, badge(x), false)).join("")}${'<div class="pcard pcard--empty" aria-hidden="true"><span>Empty place in the row</span></div>'.repeat(sc === "@team" ? empty : 0)}</div>
+    ${going.length ? `<h2 class="plist__h">Taken off, not published yet</h2><div class="plist plist--${cols}">${going.map(x => card(x, '<span class="badge">Taken off: not published</span>', true)).join("")}</div>` : ""}`;
+}
+/* a cut-out: a PNG or WebP whose background is see-through (the top corners, and a good part of the picture) */
+async function isCutout(file) {
+  if (!/^image\/(png|webp)$/.test(file.type)) return false;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const s = Math.min(1, 300 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height).data, a = (x, y) => d[(y * c.width + x) * 4 + 3];
+    let clear = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 16) clear++;
+    return clear / (d.length / 4) > 0.12 && a(0, 0) < 16 && a(c.width - 1, 0) < 16;
+  } catch (e) { return false; } finally { URL.revokeObjectURL(url); }
+}
+const pickFile = accept => new Promise(res => { const p = $("#filePick"); p.value = ""; p.accept = accept; p.onchange = () => res(p.files[0] || null); p.click(); });
+const bgUrl = u => `background-image:url('${esc(u).replace(/'/g, "%27")}')`;
+
+/* ---------- Management team (client, 2026-12-03): the whole team saved as one change, o "team" in scope "@team":
+   { people: [{ id, name, role, entity, office, blurb, hidden, photo? }] in order, contact: { office: { order, photo, front } } }.
+   photo is set only for a new picture. tools/sitegen/build.py (apply_cms_lists) builds the About page and the Contact globe
+   from it. Office addresses are ordinary word changes on the globe's words, so they change everywhere at once. */
+const TEAM_O = "team";
+const clone = x => JSON.parse(JSON.stringify(x));
+const cutOf = p => p.photo || `/assets/team/cut/${p.id}.webp?v=3`;
+function teamFill(st) {   // every person the site knows stays in the list, whatever was saved before
+  const base = LISTS().team, ids = new Set(st.people.map(p => p.id));
+  for (const b of base) if (!ids.has(b.id)) st.people.push(Object.assign(clone(b), { photo: null }));
+  st.contact = st.contact || {};
+  return st;
+}
+const teamBase = () => ({ people: LISTS().team.map(p => Object.assign(clone(p), { photo: null })), contact: clone(LISTS().contact || {}) });
+const teamFrom = t => { const v = parseJ(t); return v && Array.isArray(v.people) ? teamFill(v) : null; };
+const teamNow = () => (EDITS.has(ek("text", TEAM_O, "@team")) && teamFrom(EDITS.get(ek("text", TEAM_O, "@team")).t)) || teamBase();
+const teamLive = () => { const e = (LISTS().live || []).find(x => x.scope === "@team" && x.o === TEAM_O); return (e && teamFrom(e.t)) || teamBase(); };
+const saveTeam = st => setList("@team", TEAM_O, JSON.stringify(st));
+function teamLine(before, after) {
+  const a = teamFrom(before) || teamBase(), b = teamFrom(after) || teamBase();
+  const A = new Map(a.people.map(p => [p.id, p])), B = new Map(b.people.map(p => [p.id, p]));
+  for (const p of b.people) { const q = A.get(p.id); if (!q) return "Added " + p.name; if (!!q.hidden !== !!p.hidden) return (p.hidden ? "Hid " : "Showed ") + p.name; }
+  for (const p of b.people) { const q = A.get(p.id); if (["name", "role", "entity", "office", "blurb", "photo"].some(k => (q[k] || "") !== (p[k] || ""))) return "Edited " + p.name; }
+  if (a.people.map(p => p.id).join() !== b.people.map(p => p.id).join()) return "Changed the order of the team";
+  if (JSON.stringify(a.contact) !== JSON.stringify(b.contact)) return "Changed who stands where on the Contact globe";
+  for (const p of a.people) if (!B.has(p.id)) return "Removed " + p.name;
+  return "Management team";
+}
+
+function personModal(p, onSave) {
+  const isNew = !p;
+  p = p || { name: "", role: "", entity: "HexaHessman Singapore", office: "sg", blurb: "" };
+  modal(`<h2>${isNew ? "Add a person" : "Edit " + esc(p.name)}</h2>
+    <label class="field"><span>Name</span><input type="text" id="pName" value="${esc(p.name)}" autocomplete="off"></label>
+    <label class="field"><span>Job title</span><input type="text" id="pRole" value="${esc(p.role)}" autocomplete="off"></label>
+    <label class="field"><span>Company</span><input type="text" id="pEnt" list="pEnts" value="${esc(p.entity)}"><datalist id="pEnts">${LISTS().entities.map(n => `<option value="${esc(n)}">`).join("")}</datalist></label>
+    <label class="field"><span>Office (where they show on the Contact globe and the About globe)</span><select id="pOff">${LISTS().offices.filter(o => !o.nopin).map(o => `<option value="${esc(o.id)}" ${o.id === p.office ? "selected" : ""}>${esc(o.city + ", " + o.country)}</option>`).join("")}</select></label>
+    <label class="field"><span>About them (shown on the About page when they are at the front of the line; one paragraph per line)</span><textarea id="pBlurb" rows="4">${esc(p.blurb || "")}</textarea></label>
+    <div class="field"><span>Photo</span><p class="muted small">A cut-out photo with a transparent background (PNG), head and shoulders, like the others. Photos with a background are not accepted. It is sized to match the others by itself.</p>
+      <div class="pnew"><div class="pcard__img pcard__img--person" id="pPrev" style="${isNew ? "" : bgUrl(cutOf(p))}"></div><button class="btn" type="button" id="pPick">${ic("upload")}<span>${isNew ? "Choose a photo" : "Choose a new photo"}</span></button></div></div>
+    <div class="modal__foot"><button class="btn" data-no type="button">Cancel</button><button class="btn btn--dark" data-yes type="button">${isNew ? "Add" : "Save"}</button></div>`, (box, close) => {
+    let file = null;
+    $("[data-no]", box).onclick = close;
+    $("#pPick", box).onclick = async () => {
+      const f = await pickFile("image/png,image/webp"); if (!f) return;
+      if (!await isCutout(f)) return toast("This photo still has a background. Use a cut-out photo with a transparent background (a PNG), like the others on the site.", "err");
+      file = f; $("#pPrev", box).style.backgroundImage = `url('${URL.createObjectURL(f)}')`;
+    };
+    $("[data-yes]", box).onclick = async () => {
+      const v = { name: norm($("#pName", box).value), role: norm($("#pRole", box).value), entity: norm($("#pEnt", box).value), office: $("#pOff", box).value, blurb: $("#pBlurb", box).value.trim() };
+      if (!v.name || !v.role) return toast("Please fill in the name and job title.", "err");
+      if (isNew && !file) return toast("Please choose a cut-out photo.", "err");
+      const b = $("[data-yes]", box); b.disabled = true; b.textContent = file ? "Uploading…" : "Saving…";
+      try { if (file) v.photo = await Store.upload(file); close(); await onSave(v); }
+      catch (e) { toast(e.message || "Upload failed.", "err"); b.disabled = false; b.textContent = isNew ? "Add" : "Save"; }
+    };
+  });
+}
+
+function viewPeople() {
+  const st = teamNow(), live = teamLive();
+  const waiting = JSON.stringify(st) !== JSON.stringify(live);
+  const liveP = new Map(live.people.map(p => [p.id, p]));
+  const office = id => LISTS().offices.find(o => o.id === id) || { city: id, country: "" };
+  const shown = st.people.filter(p => !p.hidden), hidden = st.people.filter(p => p.hidden);
+  const changed = p => { const q = liveP.get(p.id); return !q || JSON.stringify(q) !== JSON.stringify(p); };
+  const card = (p, i) => `<div class="pcard" draggable="${p.hidden ? "false" : "true"}" data-id="${esc(p.id)}">
+    <div class="pcard__img pcard__img--person" style="${bgUrl(cutOf(p))}">${changed(p) ? '<span class="badge">Not published</span>' : ""}${p.hidden ? "" : `<span class="pcard__n">${i + 1}</span>`}</div>
+    <b>${esc(p.name)}</b><span>${esc(p.role || "")}</span><span class="muted small">${esc([p.entity, office(p.office).city].filter(Boolean).join(" · "))}</span>
+    <div class="pcard__btns">${p.hidden ? `<button class="btn btn--sm" type="button" data-show="${esc(p.id)}">Show on the website</button>` :
+      `<button class="iconbtn" type="button" data-mv="-1" data-p="${esc(p.id)}" aria-label="Move earlier">${ic("back")}</button><button class="iconbtn flip" type="button" data-mv="1" data-p="${esc(p.id)}" aria-label="Move later">${ic("back")}</button><button class="btn btn--sm" type="button" data-hide="${esc(p.id)}">Hide</button>`}
+      <button class="btn btn--sm" type="button" data-edit="${esc(p.id)}">Edit</button></div></div>`;
+  const empty = (3 - shown.length % 3) % 3;
+  // the Contact globe, office by office
+  const contactOf = oid => {
+    const a = st.contact[oid] || {}, ppl = shown.filter(p => p.office === oid);
+    const ord = a.order || [], pos = p => { const i = ord.indexOf(p.id); return i < 0 ? 999 + ppl.indexOf(p) : i; };
+    const list = ppl.slice().sort((x, y) => pos(x) - pos(y));
+    const inPhoto = p => !a.photo || a.photo.includes(p.id);
+    return { a, list, inPhoto };
+  };
+  const offices = LISTS().offices.filter(o => !o.nopin && shown.some(p => p.office === o.id));
+  const fieldKey = text => text ? Object.keys(SEED.fields).find(k => SEED.fields[k].o === text) : null;
+  const addrRow = (label, text, hint) => { const k = fieldKey(text); if (!k) return ""; const v = textNow(k, "*");
+    return `<label class="field"><span>${esc(label)}${hint ? ` <em class="muted small">${esc(hint)}</em>` : ""}</span><input type="text" data-addr="${k}" value="${esc(v)}"></label>`; };
+  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Management team</h1><p class="muted">Everyone here shows on the About page (the line of people and the Management Team grid) and on the Contact page globe, in this order. Drag a person to a new place, or use the arrows. The grid is always three to a row. Photos are sized to match by themselves.</p></div>
+    <button class="btn btn--dark" id="addOne" type="button">${ic("plus")}<span>Add a person</span></button></div>
+    ${waiting ? '<div class="banner banner--in">Changes to the team are saved and waiting. Publish to put them on the website.</div>' : ""}
+    <div class="plist plist--3" id="tgrid">${shown.map(card).join("")}${'<div class="pcard pcard--empty" aria-hidden="true"><span>Empty place in the row</span></div>'.repeat(empty)}</div>
+    <h2 class="plist__h">Hidden (not on the website)</h2>
+    ${hidden.length ? `<div class="plist plist--3">${hidden.map(card).join("")}</div>` : '<p class="muted small" style="margin:-4px 0 22px">Nobody is hidden. Hide someone to take them off the website and keep them here for later.</p>'}
+    <div class="card" style="margin-bottom:18px"><div class="card__head"><h2>Contact page globe</h2></div><div class="card__body">
+      <p class="muted small">Pick an office on the Contact page and its people step out in front of the globe. Here you choose, for each office, the order of its list, who stands in the photo, and who stands in front (with three or more, the one in front stands in the middle).</p>
+      ${offices.map(o => { const { a, list, inPhoto } = contactOf(o.id); return `<div class="cgrp" data-office="${esc(o.id)}"><b>${esc(o.label || o.country)}</b>
+        ${list.map((p, i) => `<div class="crow" data-p="${esc(p.id)}"><span class="crow__n">${i + 1}</span><span class="crow__who">${esc(p.name)}<span class="muted small"> · ${esc(p.role)}</span></span>
+          <label class="small"><input type="checkbox" data-photo ${inPhoto(p) ? "checked" : ""}> In the photo</label>
+          <label class="small"><input type="radio" name="front-${esc(o.id)}" data-front ${a.front === p.id ? "checked" : ""}> In front</label>
+          <button class="iconbtn up" type="button" data-cmv="-1" aria-label="Move up">${ic("back")}</button><button class="iconbtn down" type="button" data-cmv="1" aria-label="Move down">${ic("back")}</button></div>`).join("")}</div>`; }).join("")}
+    </div></div>
+    <div class="card"><div class="card__head"><h2>Offices and addresses</h2></div><div class="card__body">
+      <p class="muted small">Change an address once here and it changes everywhere it is written: the Contact page globe, and for Singapore also the footer on every page and the Google map on the Contact page. Saved when you leave the box.</p>
+      <div class="offgrid">${LISTS().offices.map(o => `<div class="offbox"><b>${esc(o.label || o.country)}</b>
+        ${addrRow("Company line", o.entity_text)}${addrRow("Address", o.address_text, o.id === "sg" ? "(also the footer and the map)" : "")}${addrRow("Second line", o.extra_text)}</div>`).join("")}</div>
+    </div></div>`;
+  paintIcons(view());
+  const save = async s => { await saveTeam(s); viewPeople(); };
+  const move = (s, id, to) => { const ps = s.people, from = ps.findIndex(p => p.id === id); const [p] = ps.splice(from, 1); ps.splice(Math.max(0, Math.min(ps.length, to)), 0, p); };
+  view().onclick = async e => {
+    const t = e.target.closest("button"); if (!t) return;
+    const s = teamNow();
+    if (t.dataset.mv) {   // one place earlier or later among the people shown
+      const vis = s.people.filter(p => !p.hidden), i = vis.findIndex(p => p.id === t.dataset.p), j = i + +t.dataset.mv;
+      if (j < 0 || j >= vis.length) return;
+      move(s, t.dataset.p, s.people.indexOf(vis[j])); return save(s);
+    }
+    if (t.dataset.hide) { const p = s.people.find(x => x.id === t.dataset.hide); if (!await confirmBox(`Hide ${p.name}?`, "They leave the About page and the Contact globe when you publish. They stay here, under Hidden, so you can show them again.", "Hide")) return; p.hidden = true; return save(s); }
+    if (t.dataset.show) { s.people.find(x => x.id === t.dataset.show).hidden = false; return save(s); }
+    if (t.dataset.edit) { const p = s.people.find(x => x.id === t.dataset.edit); return personModal(p, async v => { const s2 = teamNow(), q = s2.people.find(x => x.id === p.id); Object.assign(q, v); if (!v.photo) q.photo = p.photo || null; await save(s2); toast("Saved. Publish to put it on the website."); }); }
+    if (t.dataset.cmv) {
+      const row = t.closest(".crow"), g = row.closest(".cgrp"), oid = g.dataset.office, { a, list } = contactOf(oid);
+      const ids = list.map(p => p.id), i = ids.indexOf(row.dataset.p), j = i + +t.dataset.cmv; if (j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]]; s.contact[oid] = Object.assign({}, a, { order: ids }); return save(s);
+    }
+  };
+  view().onchange = async e => {
+    const inp = e.target;
+    if (inp.dataset.addr !== undefined) {
+      const k = inp.dataset.addr, v = norm(inp.value); if (!v) { inp.value = textNow(k, "*"); return toast("An address cannot be empty.", "err"); }
+      const before = textNow(k, "*");
+      await setText(k, "@assets/globe.js", v, false);
+      const sg = LISTS().offices.find(o => o.id === "sg");
+      if (sg && SEED.fields[k].o === sg.address_text) {   // the Contact page's Google map of the headquarters follows the Singapore address
+        const mk = fieldKey(LISTS().hq_map + sg.address_text); if (mk) await setText(mk, "/contact/", LISTS().hq_map + v, false);
+      }
+      if (before !== v) toast("Address saved. Publish to put it on the website.");
+      return;
+    }
+    const row = inp.closest(".crow"); if (!row) return;
+    const s = teamNow(), oid = row.closest(".cgrp").dataset.office, { a, list, inPhoto } = contactOf(oid);
+    const c = Object.assign({}, a, { order: list.map(p => p.id) });
+    if (inp.dataset.photo !== undefined) c.photo = list.filter(p => p.id === row.dataset.p ? inp.checked : inPhoto(p)).map(p => p.id);
+    if (inp.dataset.front !== undefined) c.front = row.dataset.p;
+    s.contact[oid] = c; save(s);
+  };
+  // drag a card to its new place
+  let drag = null;
+  $$("#tgrid .pcard[draggable=true]").forEach(c => {
+    c.addEventListener("dragstart", e => { drag = c.dataset.id; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", drag); });
+    c.addEventListener("dragend", () => { c.classList.remove("dragging"); $$("#tgrid .pcard").forEach(x => x.classList.remove("drop-l", "drop-r")); });
+    c.addEventListener("dragover", e => { if (!drag || drag === c.dataset.id) return; e.preventDefault(); const r = c.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2; c.classList.toggle("drop-r", after); c.classList.toggle("drop-l", !after); });
+    c.addEventListener("dragleave", () => c.classList.remove("drop-l", "drop-r"));
+    c.addEventListener("drop", e => { e.preventDefault(); if (!drag || drag === c.dataset.id) return;
+      const s = teamNow(), after = c.classList.contains("drop-r"), from = s.people.findIndex(p => p.id === drag);
+      const [p] = s.people.splice(from, 1); let to = s.people.findIndex(x => x.id === c.dataset.id) + (after ? 1 : 0);
+      s.people.splice(to, 0, p); drag = null; save(s); });
+  });
+  $("#addOne").onclick = () => personModal(null, async v => { const s = teamNow(); s.people.push(Object.assign({ id: listId(v.name), hidden: false }, v)); await save(s); toast(v.name + " added. Publish to put them on the website."); });
+}
+
+function viewLogos() {
+  const pic = x => x.base ? imgNow(x.logo, "/commodities/") : x.logo;
+  const card = (x, badge, gone) => `<div class="pcard${gone ? " gone" : ""}"><div class="pcard__img pcard__img--logo" style="${bgUrl(pic(x))}">${badge}</div>
+    <b>${esc(x.name)}</b>
+    <div class="pcard__btns">${x.base && !gone ? `<button class="btn btn--sm" type="button" data-rep="${esc(x.logo)}">Replace</button>` : ""}<button class="btn btn--sm" type="button" data-${gone ? "keep" : "rm"}="${esc(x.id)}">${gone ? "Keep" : "Take off"}</button></div></div>`;
+  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Partner logos</h1><p class="muted">The logo wall on the Commodities page. Ten logos show at a time, five to a row; any more take turns in the wall. Use each company's own logo on a transparent or white background (PNG, SVG or WebP).</p></div>
+    <button class="btn btn--dark" id="addOne" type="button">${ic("plus")}<span>Add a logo</span></button></div>
+    ${listCards("@partners", 5, card)}`;
+  paintIcons(view());
+  view().onclick = async e => {
+    const rm = e.target.closest("[data-rm]"), keep = e.target.closest("[data-keep]"), rep = e.target.closest("[data-rep]");
+    if (rep) return photoModal(rep.dataset.rep, "/commodities/", () => viewLogos());
+    if (rm) { const x = listNow("@partners").find(y => y.id === rm.dataset.rm); if (!await confirmBox(`Take the ${x ? x.name : ""} logo off the website?`, "It leaves the logo wall when you publish.", "Take off", true)) return; await listToggle("@partners", rm.dataset.rm, false); viewLogos(); }
+    if (keep) { await listToggle("@partners", keep.dataset.keep, true); viewLogos(); }
+  };
+  $("#addOne").onclick = () => modal(`<h2>Add a logo</h2>
+    <label class="field"><span>Company name</span><input type="text" id="lName" autocomplete="off"></label>
+    <div class="field"><span>Logo</span><p class="muted small">The company's own logo in its colours, on a transparent or white background (PNG, SVG or WebP).</p>
+      <div class="pnew"><div class="pcard__img pcard__img--logo" id="lPrev"></div><button class="btn" type="button" id="lPick">${ic("upload")}<span>Choose a logo</span></button></div></div>
+    <div class="modal__foot"><button class="btn" data-no type="button">Cancel</button><button class="btn btn--dark" data-yes type="button">Add</button></div>`, (box, close) => {
+    let file = null;
+    $("[data-no]", box).onclick = close;
+    $("#lPick", box).onclick = async () => { const f = await pickFile("image/png,image/svg+xml,image/webp,image/jpeg"); if (!f) return; file = f; $("#lPrev", box).style.backgroundImage = `url('${URL.createObjectURL(f)}')`; };
+    $("[data-yes]", box).onclick = async () => {
+      const name = norm($("#lName", box).value);
+      if (!name) return toast("Please fill in the company name.", "err");
+      if (!file) return toast("Please choose the logo.", "err");
+      const b = $("[data-yes]", box); b.disabled = true; b.textContent = "Uploading…";
+      try { const logo = await Store.upload(file); await setList("@partners", "add:" + listId(name), JSON.stringify({ name, logo })); close(); toast(name + " added. Publish to put it on the website."); viewLogos(); }
+      catch (e) { toast(e.message || "Upload failed.", "err"); b.disabled = false; b.textContent = "Add"; }
+    };
+  });
+}
+
 /* ---------- search everywhere ---------- */
 function viewSearch(q) {
   const s = norm(q).toLowerCase();
@@ -728,7 +1034,7 @@ function viewActivity() {
   const rows = HIST.slice(0, 200);
   view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Activity</h1><p class="muted">Every change, newest first. Undo puts the words back as they were before that change.</p></div></div>
     <div class="card">${rows.length ? rows.map((h, i) => `<div class="act"><span class="avatar">${esc(initials(h.by))}</span>
-      <span class="what">${h.scope === "@fonts" ? esc(fontLine(h)) : h.kind === "image" ? `Photo ${h.after ? "replaced" : "set back to the original"}` : h.after == null ? `Set back to the original: “${esc(h.o.slice(0, 120))}”` : `<s>${esc((h.before || "").slice(0, 120))}</s> → ${esc(h.after.slice(0, 160))}`}</span>
+      <span class="what">${h.scope === "@fonts" ? esc(fontLine(h)) : isList(h.scope) ? esc(listLine(h)) : h.kind === "image" ? `Photo ${h.after ? "replaced" : "set back to the original"}` : h.after == null ? `Set back to the original: “${esc(h.o.slice(0, 120))}”` : `<s>${esc((h.before || "").slice(0, 120))}</s> → ${esc(h.after.slice(0, 160))}`}</span>
       <button class="btn btn--sm" data-undo="${i}">${ic("undo")}Undo</button>
       <span class="meta">${esc(h.page ? pageName(h.page) : "")}${h.scope !== "*" && h.scope !== "@fonts" ? " only" : ""} · ${esc(h.by || "")} · ${esc(ago(h.at))}</span></div>`).join("") : '<div class="empty">No changes yet.</div>'}</div>`;
   paintIcons(view());
@@ -736,6 +1042,7 @@ function viewActivity() {
     const h = rows[+b.dataset.undo];
     if (!await confirmBox("Undo this change?", "The words go back to how they were before it. You can publish afterwards.", "Undo")) return;
     if (h.scope === "@fonts") await setFont(h.o.slice(5), h.before || fontGroup(h.o.slice(5)).default);
+    else if (isList(h.scope)) await setList(h.scope, h.o, h.before ?? null);
     else if (h.kind === "image") await setImage(h.o, h.scope === "*" ? (h.page || "*") : h.scope, h.before, h.scope !== "*");
     else {
       const k = Object.keys(SEED.fields).find(x => SEED.fields[x].o === h.o);
@@ -748,7 +1055,7 @@ function viewActivity() {
 
 /* ---------- team ---------- */
 async function viewTeam() {
-  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Team</h1><p class="muted">The people who can sign in and change the website.</p></div>${LIVE && ME.role === "owner" ? `<button class="btn btn--dark" id="addPerson">${ic("users")}<span>Add a person</span></button>` : ""}</div>
+  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Editors</h1><p class="muted">The people who can sign in and change the website.</p></div>${LIVE && ME.role === "owner" ? `<button class="btn btn--dark" id="addPerson">${ic("users")}<span>Add a person</span></button>` : ""}</div>
     <div class="card"><div class="card__body" id="teamBody"><div class="empty">Loading…</div></div></div>`;
   paintIcons(view());
   const body = $("#teamBody");

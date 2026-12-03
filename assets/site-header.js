@@ -12,7 +12,7 @@
           ['Sulphur', 'sulphur'], ['Sulphuric Acid', 'sulphuric-acid'], ['Phosphoric Acid', 'phosphoric-acid'], ['Rock Phosphate', 'rock-phosphate'],
           ['Mono Ammonium Phosphate', 'map'], ['Diammonium Phosphate', 'dap'], ['Urea', 'urea'], ['Ammonium Sulphate', 'ammonium-sulphate']] },
         { title: 'Metallurgical Reductants', href: '/commodities/metallurgical-reductants/', jump: '/commodities/#metallurgical-reductants', items: [
-          ['Semi Coke', 'semi-coke'], ['Metallurgical Coke', 'metallurgical-coke'], ['Calcined Pet Coke', 'calcined-pet-coke'], ['Graphite Pet Coke', 'graphite-pet-coke']] },
+          ['Semi Coke', 'semi-coke'], ['Metallurgical Coke', 'metallurgical-coke'], ['Calcined Pet Coke', 'calcined-pet-coke'], ['Graphitized Petroleum Coke', 'graphite-pet-coke']] },
         { title: 'Industrial Chemicals', href: '/commodities/industrial-chemicals/', jump: '/commodities/#industrial-chemicals', items: [
           ['Methanol', 'methanol'], ['Caustic Soda', 'caustic-soda'], ['Soda Ash', 'soda-ash']] },
         { title: 'Petroleum & Oilfield Products', href: '/commodities/petroleum-oilfield/', jump: '/commodities/#petroleum-oilfield', items: [
@@ -44,7 +44,7 @@
         <div class="mega-cols cols-${d.groups.length}">
           ${d.groups.map(g => `<div class="mega-col">${g.title ? `<h4>${g.href ? `<a href="${g.jump || g.href}">${g.title}</a>` : g.title}</h4>` : ''}<ul>${g.items.map(([l, h]) => `<li>${link(l, h, g.href ? g : null)}</li>`).join('')}</ul></div>`).join('')}
         </div>
-        <div class="mega-foot"><span>${d.footer}</span><a href="${d.footerLink[1]}">${d.footerLink[0]} →</a></div>
+        <div class="mega-foot"><span>${d.footer}</span><a href="${d.footerLink[1]}">${d.footerLink[0]} <span aria-hidden="true">→</span></a></div>
       </div></div>`;
   }
   function drawer() {
@@ -52,7 +52,7 @@
     // the word opens the division's main page; only the plus beside it opens the list (client, 2026-11-12)
     const sec = (key) => { const d = SITE[key]; return `<div class="drawer-sec"><div class="drawer-row"><a href="${d.href}">${d.title}</a><button type="button" class="drawer-plus" aria-expanded="false" aria-label="Show the ${d.title} list"><i aria-hidden="true"></i></button></div><div class="drawer-sub" hidden>
       ${d.groups.map(g => `<div class="drawer-group">${g.title ? `<div class="drawer-group-title">${g.href ? `<a href="${g.jump || g.href}">${g.title}</a>` : g.title}</div>` : ''}${g.items.map(([l, h]) => link(l, h, g.href ? g : null)).join('')}</div>`).join('')}
-      <a class="drawer-all" href="${d.href}">${d.footerLink[0]} →</a></div></div>`; };
+      <a class="drawer-all" href="${d.href}">${d.footerLink[0]} <span aria-hidden="true">→</span></a></div></div>`; };
     return `<div class="drawer" data-lenis-prevent hidden>
       <a href="/">Home</a>${sec('commodities')}${sec('engineering')}<a href="/about/">About</a><a href="/contact/">Contact</a>
       <a class="btn primary drawer-cta" href="/contact/#quote"><span>Request</span><span>a quote</span></a></div>`;

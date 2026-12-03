@@ -14,7 +14,7 @@
 
   const stage = sec.querySelector('.tl-stage'), queue = sec.querySelector('.tl-queue');
   const info = sec.querySelector('.tl-info');
-  queue.innerHTML = people.map((p, i) => `<img class="tl-cut" src="/assets/team/cut/${p.slug}.webp?v=3" alt="${esc(p.name)}" width="900" height="781" decoding="async" draggable="false">`).join('');
+  queue.innerHTML = people.map((p, i) => `<img class="tl-cut" src="${p.cut || `/assets/team/cut/${p.slug}.webp?v=3`}" alt="${esc(p.name)}" width="900" height="781" decoding="async" draggable="false">`).join('');
   const cuts = [...queue.children];
   let active = 0, busy = false;
 

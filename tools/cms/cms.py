@@ -117,7 +117,8 @@ TAG_LABEL = {"h1": "Main heading", "h2": "Heading", "h3": "Sub-heading", "h4": "
              "blockquote": "Quote", "title": "Browser tab title", "small": "Small print", "strong": "Bold text", "em": "Text",
              "span": "Text", "div": "Text", "summary": "Question"}
 JSON_SKIP_KEYS = {"slug", "href", "url", "src", "img", "image", "photo", "poster", "id", "office", "lat", "lon", "code", "icon",
-                  "file", "path", "video", "jump", "key", "type", "class", "color", "pos", "side", "symbol"}
+                  "file", "path", "video", "jump", "key", "type", "class", "color", "pos", "side", "symbol",
+                  "cut", "order", "front"}   # (the team photos and the Contact globe arrangement: the Management team screen)
 VID_EXT = re.compile(r"(\.(mp4|webm|mov|m4v)(\?[^\"']*)?$)|^data:video/", re.I)
 
 
@@ -206,6 +207,17 @@ def json_strings(obj, path=""):
                     yield path, v
             else:
                 yield from json_strings(v, path)
+
+
+def json_paths(obj):
+    """site picture paths inside a JSON value"""
+    if isinstance(obj, dict):
+        obj = list(obj.values())
+    if isinstance(obj, list):
+        for v in obj:
+            yield from json_paths(v)
+    elif isinstance(obj, str) and obj.startswith("/assets/") and not obj.startswith("/assets/team/cut/") and IMG_EXT.search(obj):
+        yield obj
 
 
 def json_tokens(s, escape_attr):
@@ -343,6 +355,9 @@ def scan_html(src, lookup=None, img_lookup=None):
                         if lookup is None:
                             for k, v in json_strings(data):
                                 fields.append({"o": norm(v), "tag": "data", "label": k.replace("_", " ").capitalize() if k else "Text", "sec": section})
+                            if img_lookup is None:   # pictures a script puts in place from this list (the partner logos waiting their turn)
+                                for v in json_paths(data):
+                                    images.append({"src": v, "sec": section, "kind": "img"})
                         else:
                             hits = {c: t for c, t in lookup.items() if c in av or html.escape(c) in html.unescape(av) or c in val}
                             if hits:
@@ -551,7 +566,7 @@ def apply(cms=None, quiet=False):
     cms = cms if cms is not None else load_json(CMS, {})
     edits = cms.get("edits") or []
     fonts_css(edits)
-    edits = [e for e in edits if e.get("scope") != FONT_SCOPE]
+    edits = [e for e in edits if not str(e.get("scope", "")).startswith("@")]   # fonts, and people / logos added or taken off (build.py)
     images = cms.get("images") or []
     # photos chosen in draft mode arrive inside the changes file: save them as files in assets/cms/
     for e in images:
@@ -637,6 +652,12 @@ def apply(cms=None, quiet=False):
         json.dump(new_applied, f, ensure_ascii=False, indent=1, sort_keys=True)
     if not quiet:
         print(f"cms: {len(edits)} word changes, {len(images)} photo changes, {changed} files updated")
+        # changes whose original words or photo are no longer anywhere on the site (rewritten in the code since): they do nothing
+        done = {k for rec in new_applied.values() for k in rec}
+        lost = [e for e in edits if norm(e.get("o", "")) and e.get("t") is not None and str(e["t"]).strip() != norm(e["o"]) and norm(e["o"]) not in done]
+        lost += [e for e in images if e.get("o") and e.get("t") and no_q(e["t"]) != no_q(e["o"]) and "img:" + e["o"] not in done]
+        for e in lost:
+            print(f"cms: NOT FOUND on the site any more ({e.get('scope', '*')}): {str(e['o'])[:90]!r}")
     return changed
 
 
@@ -665,7 +686,8 @@ def seed():
     cms = load_json(CMS, {})
     edits, images = cms.get("edits") or [], cms.get("images") or []
     live_fonts = {e["o"]: e["t"] for e in edits if e.get("scope") == FONT_SCOPE}
-    edits = [e for e in edits if e.get("scope") != FONT_SCOPE]
+    live_lists = [{"o": e["o"], "t": e.get("t"), "scope": e["scope"]} for e in edits if e.get("scope") in LIST_SCOPES]
+    edits = [e for e in edits if not str(e.get("scope", "")).startswith("@")]
     fields = {}   # key -> {o, t, n (how many places)}
     pages = []
 
@@ -716,7 +738,8 @@ def seed():
         shared.append({"url": "@" + rel, "file": rel, "title": name, "area": "Shared", "fields": out, "images": []})
     fcfg = load_json(FONTS, {"groups": [], "fonts": []})
     fcfg = {"groups": fcfg["groups"], "fonts": fcfg["fonts"], "live": live_fonts}
-    data = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pages": pages, "shared": shared, "fields": fields, "fonts": fcfg}
+    data = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pages": pages, "shared": shared, "fields": fields, "fonts": fcfg,
+            "lists": lists_base(live_lists)}
     os.makedirs(os.path.dirname(SEED), exist_ok=True)
     with open(SEED, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
@@ -829,6 +852,50 @@ def fonts_css(edits):
     print(f"cms: fonts: {', '.join(changed) if changed else 'all original'}")
 
 
+LIST_SCOPES = ("@team", "@partners")
+
+
+def lists_base(live):
+    """the people and partner logos as the site's own content has them (before the editor's changes), the offices (with the
+    addresses the Contact globe shows), the Contact globe arrangement, and the editor's published changes to all of it"""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "sitegen"))
+    try:
+        import content as C
+    except Exception as e:
+        print("cms: could not read the team list:", e)
+        return {"team": [], "offices": [], "partners": [], "contact": {}, "live": live}
+    person = lambda t, hidden: {"id": t[3], "name": t[0], "role": t[1], "entity": t[2], "office": t[4], "blurb": "\n".join(t[5] if len(t) > 5 else []),
+                                "photo": f"/assets/team/cut/{t[3]}.webp?v=3", "hidden": hidden}
+    team = [person(t, False) for t in C.ABOUT["team"]] + [person(t, True) for t in getattr(C, "TEAM_HIDDEN", [])]
+    # each office's name, company line and address(es) as the Contact globe writes them (assets/globe.js), so the editor
+    # can change an address in one place: it is the same run of words in the globe, the footer and anywhere else
+    g = read("assets/globe.js") if os.path.exists(os.path.join(ROOT, "assets/globe.js")) else ""
+    offices = []
+    for k, v in C.ABOUT["office_pins"].items():
+        o = {"id": k, "city": v[0], "country": v[1]}
+        m = re.search(r"\{ id: '" + k + r"',([^\n]*)", g)
+        if m:
+            for f in ("country", "entity", "address", "extra"):
+                mm = re.search(f + r": '((?:[^'\\]|\\.)*)'", m.group(1))
+                if mm:
+                    o[f + "_text" if f != "country" else "label"] = js_unquote("'" + mm.group(1) + "'")
+        offices.append(o)
+    for m in re.finditer(r"\{ id: '(\w+)',([^\n]*)", g):   # offices on the globe with no team pin (United States)
+        if m.group(1) not in C.ABOUT["office_pins"]:
+            o = {"id": m.group(1), "nopin": True}
+            for f in ("country", "entity", "address", "extra"):
+                mm = re.search(f + r": '((?:[^'\\]|\\.)*)'", m.group(2))
+                if mm:
+                    o[f + "_text" if f != "country" else "label"] = js_unquote("'" + mm.group(1) + "'")
+            o["city"] = o["country"] = o.get("label", m.group(1))
+            offices.append(o)
+    partners = [{"id": pid, "name": name, "logo": src} for src, name, pid in getattr(C, "PARTNERS", [])]
+    entities = sorted({x["entity"] for x in team if x["entity"]})
+    hq_map = "HexaHessman Pte. Ltd., "   # the Contact page's map of the headquarters searches for this + the Singapore address
+    return {"team": team, "offices": offices, "entities": entities, "partners": partners,
+            "contact": getattr(C, "CONTACT_ARRANGE", {}), "hq_map": hq_map, "live": live}
+
+
 def run():
     apply()
     seed()
@@ -848,7 +915,8 @@ if __name__ == "__main__":
             os.makedirs(os.path.dirname(CMS), exist_ok=True)
             with open(CMS, "w", encoding="utf-8") as f:
                 json.dump(cms, f, ensure_ascii=False, indent=1)
-        apply()
-        seed()
+        # the whole build: people and logos added or taken off are put in by the page builder, which then runs apply() and seed()
+        import subprocess
+        sys.exit(subprocess.call([sys.executable, os.path.join(ROOT, "tools", "sitegen", "build.py"), ROOT]))
     else:
         sys.exit(__doc__)

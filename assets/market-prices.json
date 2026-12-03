@@ -68,12 +68,13 @@
     {
       "product": "Sulphur",
       "href": "/commodities/fertilizer-phosphate/sulphur/",
-      "basis": "Granular, FOB Middle East",
-      "price": "[Sulphur: price]",
+      "basis": "Granular, FOB Ras Laffan / Mesaieed (Qatar)",
+      "price": "835",
       "unit": "USD/t",
-      "change": "[Sulphur: change since last figure]",
-      "date": "[Sulphur: date of the price]",
-      "source": "[Sulphur: source of the price]"
+      "change": "-45",
+      "date": "October 2026 monthly price (QatarEnergy QSP)",
+      "source": "Argus Media",
+      "source_url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2884718-qatarenergy-drops-october-sulphur-price-by-45-t"
     },
     {
       "product": "Sulphuric Acid",

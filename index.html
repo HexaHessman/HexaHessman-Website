@@ -90,6 +90,7 @@
   .door .k { font-family: var(--sans); font-size: 14px; letter-spacing: -.01em; text-transform: none; color: var(--muted); }
   .door .t { font-family: var(--display); font-size: clamp(26px, 2.7vw, 44px); font-weight: 700; text-transform: uppercase; letter-spacing: -.025em; line-height: .92; color: #FCFCFC; }
   .door .d { max-width: 42ch; font-size: clamp(14px, 1.1vw, 17px); font-weight: 500; line-height: 1.45; color: #F4EFE0; }
+  .door .d { min-height: 2.9em; }   /* room for two lines in both doors, so both names sit at the same height (client, 2026-12-03) */
   .stage.leaving .choice { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; pointer-events: none; }
 
   /* captions during the zoom (Terminal-style): one big centred line at a time, letters light up from grey to cream */
@@ -112,11 +113,11 @@
   @media (max-width: 860px) {
     .choice { padding: 80px 20px 28px; }
     .doors { grid-template-columns: 1fr; gap: 14px; }
-    .door { min-height: 118px; padding: 24px 22px; gap: 8px; }
+    .door { min-height: 118px; padding: 38px 22px 30px; gap: 8px; }   /* clear of the notch, top of the first door and bottom of the second (client, 2026-12-03) */
     /* phones: each door's name on ONE line and its line smaller (client, 2026-11-12: the names were too big and wrapped) */
     .door .t { font-size: clamp(15px, 5.6vw, 24px); white-space: nowrap; }
     .choice .intro h1 { font-size: clamp(22px, 7.4vw, 34px); }   /* phones: one step above the door names, so it still reads as the heading */
-    .door .d { font-size: clamp(12.5px, 3.5vw, 14.5px); line-height: 1.4; }
+    .door .d { font-size: clamp(12.5px, 3.5vw, 14.5px); line-height: 1.4; min-height: 2.8em; }
     .choice p { font-size: 15px; margin-bottom: 20px; }
     .loader .pct { left: 20px; bottom: 28px; }
     .film::after { background: linear-gradient(180deg, rgba(0,0,0,.32), transparent 18%, transparent 40%, rgba(0,0,0,.5)); }
@@ -170,7 +171,7 @@
 </div>
 
 <div id="site-header"></div>
-<script src="/assets/site-header.js?v=1126a" defer></script>
+<script src="/assets/site-header.js?v=1203a" defer></script>
 
 <script>
 (() => {

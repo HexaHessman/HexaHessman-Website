@@ -19,7 +19,7 @@ const OFFICES = [
 const sec = document.getElementById('globe'); if (!sec) throw new Error('no #globe');
 // the people for each office come from the About team (data-people), everyone in that office
 let TEAM = []; try { TEAM = JSON.parse(sec.dataset.people || '[]'); } catch (e) {}
-if (TEAM.length) OFFICES.forEach(o => { o.leads = TEAM.filter(p => p.office === o.id).map(p => Object.assign(P(p.slug, p.name, p.role), { nophoto: !!p.nophoto })); });
+if (TEAM.length) OFFICES.forEach(o => { o.leads = TEAM.filter(p => p.office === o.id).map(p => Object.assign(P(p.slug, p.name, p.role), { nophoto: !!p.nophoto, cut: p.cut })); });
 // who stands where in an office's line (the middle one stands in front): Adam Yeoh in the middle, Hafriz Razif on his right (user, 2026-11-07)
 // each cutout's head sits a little differently in its photo: dx moves the head onto its spot (in % of the figure's width),
 // s can even out a figure's size
@@ -31,7 +31,19 @@ const LINE_ORDER = { sg: ['azmi-mahmood', 'adam-yeoh'], id: ['krishna-hartono', 
 const FRONT = { th: 'hasareeyan-amin', sg: 'azmi-mahmood' };
 const LIST_ORDER = { sg: ['azmi-mahmood', 'adam-yeoh', 'connie-tai', 'hafriz-razif'], th: ['hasareeyan-amin', 'parin-udornwong'] };
 const byOrder = ord => (a, b) => (ord.indexOf(a.slug) + 99) % 99 - (ord.indexOf(b.slug) + 99) % 99;
+// the page now says how each office is arranged (data-arrange: build.py, from content.CONTACT_ARRANGE or the website
+// editor): "order" the list, "photo" who stands in the line, "front" who stands in front (the middle one when three or more).
+// The constants above are only used by a page built before that.
+let ARR = null; try { ARR = JSON.parse(sec.dataset.arrange || 'null'); } catch (e) {}
 OFFICES.forEach(o => { if (!o.leads) return;
+  if (ARR) {
+    const a = ARR[o.id] || {};
+    o.list = a.order ? o.leads.slice().sort(byOrder(a.order)) : o.leads.slice();
+    let L = o.list.filter(p => !p.nophoto && (!a.photo || a.photo.includes(p.slug)));
+    const f = a.front && L.find(p => p.slug === a.front);
+    if (f && L.length > 2 && L.length % 2) { const rest = L.filter(p => p !== f), m = (L.length - 1) / 2; L = [...rest.slice(0, m), f, ...rest.slice(m)]; }
+    o.leads = L; o.front = a.front || null; return;
+  }
   const lo = LIST_ORDER[o.id], li = LINE_ORDER[o.id];
   o.list = lo ? o.leads.slice().sort(byOrder(lo)) : o.leads.slice();
   if (li) { o.leads = o.leads.filter(p => li.includes(p.slug) || o.id !== 'sg').sort(byOrder(li)); } });
@@ -122,12 +134,12 @@ function select(i, byUser) {
   const L = (o.leads || []).filter(l => !l.nophoto), mid = (L.length - 1) / 2, GAP = 36;   // head-to-head spacing, in % of a figure's width
   // an office of two: both the same size, standing a little further apart, so neither is the bigger one (client, 2026-11-12).
   // FRONT only decides who overlaps whom where their shoulders meet.
-  const pair = L.length === 2, PAIR_GAP = 52, fk = pair ? L.findIndex(l => l.slug === FRONT[o.id]) : -1;
+  const pair = L.length === 2, PAIR_GAP = 52, fk = pair ? L.findIndex(l => l.slug === (ARR ? o.front : FRONT[o.id])) : -1;
   const pos = k => { if (pair) return { d: 0.5, x: (k - mid) * PAIR_GAP, z: k === fk ? 10 : 9 };
     const d = Math.abs(k - mid); return { d, x: Math.sign(k - mid) * Math.min(d, 2) * GAP, z: 10 - Math.round(d) }; };
   line.innerHTML = L.map((l, k) => { const { d, x, z } = pos(k), f = FIT[l.slug] || {};
     return `<figure class="gp-fig" style="--x:${(x + (f.dx || 0)).toFixed(1)}%;--s:${((1 - 0.16 * d) * (f.s || 1)).toFixed(3)};--z:${z};--k:${k}">
-      <img src="/assets/team/cut/${l.slug}.webp?v=3" alt="" draggable="false"></figure>`; }).join('')
+      <img src="${l.cut || `/assets/team/cut/${l.slug}.webp?v=3`}" alt="" draggable="false"></figure>`; }).join('')
     // the names share one top line (client, 2026-11-07), each centred under its person
     // (spread a little wider than the people, so every title has room; they needn't sit exactly under each head)
     // (a pair's names sit exactly under the two heads; long names wrap onto a second line and never run into each other)

@@ -304,11 +304,11 @@ FACTS = {
         "facts": ["Pet coke is the solid residue left at the bottom of an oil refinery.",
                   "Aluminium anodes are used up during smelting, so the carbon in CPC leaves the pot as CO₂."],
         "bar": {"title": "Where CPC goes", "parts": [("Aluminium anodes", 75, "#1D4A3B"), ("Titanium dioxide", 10, "#4F8A6F"), ("Steel & other", 15, "#9CC2AC")], "total": "Total production ~25 Mt (est.)"}},
-    "graphite-pet-coke": {   # 14. Graphite Pet Coke (GPC)
+    "graphite-pet-coke": {   # 14. Graphitized Petroleum Coke (GPC)
         "stats": [("98.5+", "%", "fixed carbon"), ("≤0.05", "%", "sulphur content"), ("~3,000", "°C", "graphitization temperature"), ("2", "", "main uses: recarburizer for steel and for ductile iron")],
         "facts": ["Its very low sulphur and nitrogen mean fewer pinholes and gas defects in castings.",
                   "It is graphitized in the same kind of furnaces used to make graphite electrodes."],
-        "bar": {"title": "What’s in graphite pet coke (typical)", "parts": [("Fixed carbon", 98.5, "#1D4A3B"), ("Ash & volatiles", 1.45, "#4F8A6F"), ("Sulphur", 0.05, "#9CC2AC")], "total": ""}},
+        "bar": {"title": "What’s in graphitized petroleum coke (typical)", "parts": [("Fixed carbon", 98.5, "#1D4A3B"), ("Ash & volatiles", 1.45, "#4F8A6F"), ("Sulphur", 0.05, "#9CC2AC")], "total": ""}},
     "metallurgical-coke": {   # 15. Metallurgical Coke
         "stats": [("~680", "Mt/yr", "global production"), ("~70", "%", "of output from China"), ("350–450", "kg/t", "coke rate per tonne of hot metal"), ("60+", "CSR", "typical blast-furnace strength spec")],
         "facts": ["Making one tonne of coke takes about 1.3–1.4 t of coking coal.",
@@ -350,7 +350,7 @@ for _slug, _f in FACTS.items():
 NAMES = {"map": "Mono Ammonium Phosphate", "dap": "Diammonium Phosphate", "coconut-shell-charcoal": "Coconut Shell Charcoal",
          "rock-phosphate": "Rock Phosphate", "wood-chips": "Wood Chips", "bentonite": "Bentonite", "barite-powder": "Barite Powder",
          "bitumen": "Bitumen", "semi-coke": "Semi Coke", "metallurgical-coke": "Metallurgical Coke", "calcined-pet-coke": "Calcined Pet Coke",
-         "graphite-pet-coke": "Graphitized Pet Coke", "methanol": "Methanol", "caustic-soda": "Caustic Soda", "soda-ash": "Soda Ash",
+         "graphite-pet-coke": "Graphitized Petroleum Coke", "methanol": "Methanol", "caustic-soda": "Caustic Soda", "soda-ash": "Soda Ash",
          "urea": "Urea", "phosphoric-acid": "Phosphoric Acid", "sulphuric-acid": "Sulphuric Acid", "ammonium-sulphate": "Ammonium Sulphate"}
 REGIONS = {"semi-coke": "Sourcing region: Shaanxi, China, particularly Shenmu, Fugu and Yulin.",
            "metallurgical-coke": "Sourcing regions: Shanxi and Hebei, China",
@@ -361,6 +361,24 @@ for _slug, _n in NAMES.items():
     _r["images"] = [(R + _slug + "-photo.jpg", _n), (R + _slug + "-map.jpg", _n + ": global supply and trade flows map")]
     if _slug in REGIONS:
         _r["region"] = REGIONS[_slug]
+
+# Sulphur: the client's own trade map in place of the one drawn here (client, 2026-12-03); the Galkynyş photo stays beside it
+PAGES["sulphur"]["resources"]["images"] = [(R + "sulphur-source.jpg", "The Galkynyş gas field plant in Turkmenistan, seen from above"),
+                                           (R + "sulphur-map.jpg", "Sulphur: global supply and trade flows map")]
+
+# The main origins on each of the client's trade maps ("Key overview: Origins", copied as written), shown first in the
+# product's Source of origin drop-down (client, 2026-12-03). Base Oil has no map, so none.
+ORIGINS = {"ammonium-sulphate": "China, Belgium, Canada", "barite-powder": "India, China, Morocco, Türkiye",
+           "bentonite": "United States, Türkiye, India, Greece", "bitumen": "Canada, Singapore, South Korea, Germany, UAE, Iraq",
+           "calcined-pet-coke": "United States, China, Germany, Oman", "caustic-soda": "United States, China, Japan, India",
+           "coconut-shell-charcoal": "Indonesia, Philippines, India", "dap": "Morocco, China, Saudi Arabia", "graphite-pet-coke": "China, India, United States",   # the client's new map (2026-12-03)
+           "map": "Morocco, China, Saudi Arabia, United States", "metallurgical-coke": "Poland, Indonesia, Colombia, China",
+           "methanol": "Trinidad & Tobago, Saudi Arabia, United States, Oman, Malaysia", "phosphoric-acid": "Morocco, China, Jordan, Senegal",
+           "rock-phosphate": "Morocco, Jordan, Peru, Egypt, Algeria", "semi-coke": "China", "soda-ash": "United States, Türkiye, Bulgaria, China",
+           "sulphuric-acid": "Canada, Peru, China, Germany, Japan, South Korea, Zambia", "urea": "Russia, Saudi Arabia, Oman, Egypt, Algeria, Nigeria, Qatar",
+           "wood-chips": "Vietnam, Thailand, Indonesia, Australia, South Africa, Chile", "sulphur": "Canada, Russia, China, Saudi Arabia, Iran, Spain"}
+for _slug, _o in ORIGINS.items():
+    PAGES.setdefault(_slug, {})["origins"] = _o
 
 
 

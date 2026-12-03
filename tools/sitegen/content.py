@@ -56,12 +56,12 @@ GROUPS = [
         "lead": "Carbon reductants and carbon raisers for smelters and steelmakers: semi coke for RKEF nickel pig iron, metallurgical coke for blast furnaces, and calcined and graphitized pet coke for foundries and steel.",
         "who": "Reductants for NPI, ferroalloy, steel and foundry producers, with a focus on Indonesia’s nickel smelting sector.",
         "serves": "NPI, ferroalloy, steel and foundry producers",
-        "hub_products": "Semi Coke, Metallurgical Coke, Calcined Pet Coke, Graphite Pet Coke",
+        "hub_products": "Semi Coke, Metallurgical Coke, Calcined Pet Coke, Graphitized Petroleum Coke",
         "products": [
             ("semi-coke", "Semi Coke", "Fixed carbon 80–88%, for RKEF nickel smelting"),
             ("metallurgical-coke", "Metallurgical Coke", "Fixed carbon 85–92%, for blast furnaces and foundries"),
             ("calcined-pet-coke", "Calcined Pet Coke", "Fixed carbon 98.5% min., carbon raiser and anode grade"),
-            ("graphite-pet-coke", "Graphite Pet Coke", "Graphitized, low-sulphur carbon raiser for steel and ductile iron"),
+            ("graphite-pet-coke", "Graphitized Petroleum Coke", "Graphitized, low-sulphur carbon raiser for steel and ductile iron"),
         ],
     },
     {
@@ -309,10 +309,10 @@ PRODUCTS = [
             {"title": "Packaging", "items": ["25 kg bags", "1 MT jumbo bags", "Containerised or bulk"]},
             {"title": "Distribution", "paras": [DIST.format("Calcined Pet Coke")]},
         ],
-        "related": ["Graphite Pet Coke", "Metallurgical Coke"],
+        "related": ["Graphitized Petroleum Coke", "Metallurgical Coke"],
     },
     {
-        "slug": "graphite-pet-coke", "group": "metallurgical-reductants", "title": "Graphite Pet Coke",
+        "slug": "graphite-pet-coke", "group": "metallurgical-reductants", "title": "Graphitized Petroleum Coke",
         "hero": ["Graphitized petroleum coke (GPC) is calcined pet coke treated at around 2,800–3,000°C, converting its carbon into a graphite structure. With very low sulphur and nitrogen, it dissolves quickly in molten metal and is the preferred carbon raiser for ductile iron and high-grade steel."],
         "sections": [
             {"title": "Key features", "items": ["Fixed carbon 98.5–99% min.", "Ultra-low sulphur and nitrogen", "Fast absorption and high recovery rate", "Reduces slag and gas defects in castings"]},
@@ -320,7 +320,7 @@ PRODUCTS = [
             {"title": "Specifications", "spec": [{"rows": [
                 ["Fixed carbon", "≥98.5%"], ["Sulphur", "≤0.05%"], ["Nitrogen", "≤300 ppm"], ["Ash", "≤0.5%"], ["Volatile matter", "≤0.5%"], ["Moisture", "≤0.5%"], ["Size", "0.2–1 mm, 1–5 mm or to order"]]}]},
             {"title": "Packaging", "items": ["25 kg bags", "1 MT jumbo bags"]},
-            {"title": "Distribution", "paras": [DIST.format("Graphite Pet Coke")]},
+            {"title": "Distribution", "paras": [DIST.format("Graphitized Petroleum Coke")]},
         ],
         "related": ["Calcined Pet Coke", "Semi Coke"],
     },
@@ -974,3 +974,33 @@ def _apply_profile():
 
 
 _apply_profile()
+
+
+# Partner logos on the Commodities page, in the client's order (WhatsApp sheet, 2026-11-12), each company's own file in its
+# own colours (sources in assets/partners/SOURCES.md; Aidreo's is the colour picture the client sent, background cut out).
+# (picture, company, id). Ten show at a time; the rest swap in (assets/arrive.js). The website editor can replace, add or
+# take off logos (build.py apply_cms_lists).
+PARTNERS = [(f"/assets/partners/{f}?v=3", name, f.split(".")[0]) for f, name in [
+    ("jewe-wani.png", "Jewe Wani Holdings"), ("vale.svg", "Vale"), ("pertamina.svg", "Pertamina"), ("harita.png", "Harita Group"),
+    ("burgaz.png", "Burgaz Ventures"), ("petronas.svg", "Petronas"), ("wijaya-pura.png", "PT. Wijaya Pura"), ("indevco.png", "Indevco"),
+    ("pvfcco.png", "PetroVietnam PVFCCo"), ("hessman-energy.png", "Hessman Energy"), ("arkema.svg", "Arkema"), ("aidreo.png", "Aidreo")]]
+
+
+# Taken off the site but kept for the website editor, hidden, so it can be shown again there (client, 2026-12-03).
+# Same fields as ABOUT["team"]. Photo: assets/team/cut/<slug>.webp
+TEAM_HIDDEN = [
+    ("Aizat Amin", "Executive Business Development Manager", "HexaHessman Singapore", "aizat-amin", "sg",
+     ["Aizat is a cornerstone of the group, driving its engineering and trading business across both operations and business development. He bridges technical delivery and commercial strategy across the group’s principal product lines and markets.",
+      "He brings technical discernment and formidable commercial drive, consistently turning opportunities into executed projects and cultivating the enduring client relationships on which the group’s reputation is built."]),
+]
+
+# The Contact globe, office by office: the order of the office's list ("order"), who stands in the photo line in front of
+# the globe ("photo"; everyone with a photo when not given) and who stands in front ("front": with two people the one in
+# front, with three or more the one in the middle; otherwise the middle of the line). The website editor can change all
+# of it (Management team > Contact page). Clients' choices: Singapore Azmi in front with Adam (2026-12-01), Indonesia Yos
+# in the middle (2026-11-10), Thailand Hasareeyan in front with Parin (2026-11-12).
+CONTACT_ARRANGE = {
+    "sg": {"order": ["azmi-mahmood", "adam-yeoh", "connie-tai", "hafriz-razif"], "photo": ["azmi-mahmood", "adam-yeoh"], "front": "azmi-mahmood"},
+    "id": {"front": "yos-rizaldy"},
+    "th": {"order": ["hasareeyan-amin", "parin-udornwong"], "front": "hasareeyan-amin"},
+}

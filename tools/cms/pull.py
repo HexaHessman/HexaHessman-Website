@@ -38,21 +38,37 @@ if "--done" in sys.argv:
     sys.exit(0)
 
 rows = get("cms_edits", "select=kind,o,t,scope&order=id.asc")
-edits = [{"o": r["o"], "t": r["t"], "scope": r["scope"] or "*"} for r in rows if r["kind"] == "text"]
-images = []
 os.makedirs(MEDIA, exist_ok=True)
+
+
+def local(t):
+    """an uploaded file kept in assets/cms/, so the site never depends on Supabase to show it"""
+    if not t or not t.startswith("http"):
+        return t
+    name = re.sub(r"[^\w.-]+", "-", urllib.parse.unquote(t.split("?")[0].rsplit("/", 1)[-1])).strip("-") or "photo.jpg"
+    path = os.path.join(MEDIA, name)
+    if not os.path.exists(path):
+        with urllib.request.urlopen(t, timeout=120) as resp, open(path, "wb") as f:
+            f.write(resp.read())
+    return "/assets/cms/" + name
+
+
+edits = []
 for r in rows:
-    if r["kind"] != "image":
+    if r["kind"] != "text":
         continue
     t = r["t"]
-    if t.startswith("http"):
-        name = re.sub(r"[^\w.-]+", "-", urllib.parse.unquote(t.split("?")[0].rsplit("/", 1)[-1])).strip("-") or "photo.jpg"
-        local = os.path.join(MEDIA, name)
-        if not os.path.exists(local):
-            with urllib.request.urlopen(t, timeout=120) as resp, open(local, "wb") as f:
-                f.write(resp.read())
-        t = "/assets/cms/" + name
-    images.append({"o": r["o"], "t": t, "scope": r["scope"] or "*"})
+    if r["scope"] in ("@team", "@partners") and str(r["o"]).startswith("add:"):   # a person or logo added: its photo too
+        try:
+            v = json.loads(t)
+            for k in ("photo", "logo"):
+                if v.get(k):
+                    v[k] = local(v[k])
+            t = json.dumps(v, ensure_ascii=False)
+        except Exception as e:
+            print("could not read", r["o"], e)
+    edits.append({"o": r["o"], "t": t, "scope": r["scope"] or "*"})
+images = [{"o": r["o"], "t": local(r["t"]), "scope": r["scope"] or "*"} for r in rows if r["kind"] == "image"]
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
