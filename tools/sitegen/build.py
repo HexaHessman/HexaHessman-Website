@@ -459,8 +459,10 @@ PAGE_CSS = """
 MAIN_PAGES = ("Commodities Supply", "Engineering Solutions", "About", "Contact")
 
 
-def page(title, description, body, extra_head="", head_tags="", body_scripts="", body_class=""):
-    """extra_head: CSS appended to the page <style>; head_tags: raw tags for <head>; body_scripts: raw tags before </body>."""
+def page(title, description, body, extra_head="", head_tags="", body_scripts="", body_class="", full_title=None):
+    """extra_head: CSS appended to the page <style>; head_tags: raw tags for <head>; body_scripts: raw tags before </body>;
+    full_title: the whole Google title as written (the Insights posts bring their own), in place of "<title> · HexaHessman"."""
+    title_tag = _html.escape(full_title, quote=False) if full_title else f"{esc(title)} · HexaHessman"
     if title in MAIN_PAGES:   # the main pages get a Back-to-top button; product / principal pages have Back instead (client, 2026-11-10)
         body_scripts += '<script src="/assets/top-btn.js?v=2" defer></script>\n'
     return f"""<!doctype html>
@@ -468,8 +470,9 @@ def page(title, description, body, extra_head="", head_tags="", body_scripts="",
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} · HexaHessman</title>
-<meta name="description" content="{esc_attr(description)}">
+<title>{title_tag}</title>
+<meta name="description" content="{esc_attr(description) if not full_title else _html.escape(description, quote=True)}">
+<!--SEO-->
 <link rel="icon" href="/assets/favicon-48.png?v=1" type="image/png" sizes="48x48">
 <link rel="icon" href="/assets/favicon-192.png?v=1" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
@@ -496,10 +499,10 @@ html.hx-enter body::after{{content:"";position:fixed;inset:0;z-index:10000;backg
 {body}
 </main>
 <div id="site-footer"></div>
-<script src="/assets/site-header.js?v=1203a" defer></script>
+<script src="/assets/site-header.js?v=1203c" defer></script>
 <script src="/assets/deco-lines.js?v=6" defer></script>
 <script src="/assets/words.js?v=3" defer></script>
-<script src="/assets/site-footer.js?v=1126a" defer></script>
+<script src="/assets/site-footer.js?v=1203a" defer></script>
 {body_scripts}</body>
 </html>
 """
@@ -525,7 +528,62 @@ def product_contact(up, spot):
     return f'<script src="/assets/product-contact.js?v=3" data-up="{up}" data-spot="{spot}"{attrs} defer></script>\n<script src="/assets/product-lines.js?v=6" defer></script>\n<script src="/assets/related-folders.js?v=1" defer></script>\n<script src="/assets/pp-bar.js?v=1" defer></script>\n'
 
 
-def write(relpath, html):
+# ------------------------------------------------------------------ search engines and sharing
+# Every page says which address is its real one (the vercel.app copies point Google at www.hexahessman.com), carries the
+# title, description and picture that show when its link is shared, and, where it helps, schema.org data: where the page
+# sits in the site (breadcrumbs), who the company is, and for the Insights posts the article itself. tools/cms/cms.py keeps
+# the schema's words in step when an editor changes the same words on the page.
+SITE = "https://www.hexahessman.com"
+SHARE_IMG = "/assets/share.jpg"   # the homepage photo, 1200 x 630: the picture for pages with none of their own
+ORG_ID = SITE + "/#organization"
+ORG = {"@type": "Organization", "@id": ORG_ID, "name": "HexaHessman Global Group", "alternateName": "HexaHessman",
+       "url": SITE + "/", "logo": SITE + "/assets/icon-512.png", "email": "inquiry@hexahessman.com", "telephone": "+65 8061 9119",
+       "address": "39 Arab Street, Singapore 199738", "sameAs": ["https://sg.linkedin.com/company/hexahessman"]}
+SITEMAP = []   # (address, [its pictures]) for every page search engines are told about (sitemap.xml)
+
+
+def ld_script(nodes):
+    return ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": nodes}, ensure_ascii=False).replace("</", "<\\/")
+            + "</script>\n")
+
+
+def crumb_ld(items):
+    """items: [(name, address)] from Home down to this page"""
+    return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items, 1)]}
+
+
+def seo_tags(url, html, seo):
+    """seo: image (site path), type ("website" / "article"), crumbs [(name, address)], ld [schema nodes], noindex,
+    published / modified (dates, for articles), sitemap (False keeps the page out of sitemap.xml)"""
+    if seo.get("noindex"):
+        return '<meta name="robots" content="noindex">\n'
+    t = re.search(r"<title>(.*?)</title>", html, re.S).group(1).replace('"', "&quot;")
+    d = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+    out = [f'<link rel="canonical" href="{SITE}{url}">',
+           '<meta property="og:site_name" content="HexaHessman">',
+           f'<meta property="og:type" content="{seo.get("type", "website")}">',
+           f'<meta property="og:title" content="{t}">',
+           f'<meta property="og:description" content="{d}">',
+           f'<meta property="og:url" content="{SITE}{url}">',
+           f'<meta property="og:image" content="{SITE}{(seo.get("image") or SHARE_IMG).split("?")[0]}">',
+           '<meta name="twitter:card" content="summary_large_image">']
+    if seo.get("published"):
+        out.append(f'<meta property="article:published_time" content="{seo["published"]}">')
+        out.append(f'<meta property="article:modified_time" content="{seo.get("modified") or seo["published"]}">')
+    nodes = list(seo.get("ld") or [])
+    if seo.get("crumbs"):
+        nodes.append(crumb_ld(seo["crumbs"]))
+    return "\n".join(out) + "\n" + (ld_script(nodes) if nodes else "")
+
+
+def write(relpath, html, seo=None):
+    seo = dict(seo or {})
+    url = relpath[:-len("index.html")] if relpath.endswith("/index.html") else relpath
+    if url == "/404.html":
+        seo["noindex"] = True
+    html = html.replace("<!--SEO-->\n", seo_tags(url, html, seo), 1)
+    if not seo.get("noindex") and seo.get("sitemap", True):
+        SITEMAP.append((url, seo.get("pictures") or []))
     full = os.path.join(ROOT, relpath.lstrip("/"))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -587,7 +645,8 @@ def build_commodities_hub():
     write("/commodities/index.html", page("Commodities Supply", meta_desc(H["lead"]), "\n".join(body),
         # the group screens' type (client, 2026-11-11): League Spartan names, Inter lines, Courier Prime "View product"
         head_tags='<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap" rel="stylesheet">\n',
-        body_scripts='<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n<script src="/assets/cscroll.js?v=1117b" defer></script>\n<script src="/assets/cs-marks.js?v=22" defer></script>\n<script src="/assets/arrive.js?v=1203b" defer></script>\n<script src="/assets/markets.js?v=4" defer></script>\n'))
+        body_scripts='<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n<script src="/assets/cscroll.js?v=1117b" defer></script>\n<script src="/assets/cs-marks.js?v=22" defer></script>\n<script src="/assets/arrive.js?v=1203b" defer></script>\n<script src="/assets/markets.js?v=4" defer></script>\n'),
+        seo={"image": "/assets/commodities/crane-loop.jpg", "crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/")]})
 
 
 def build_group(g):
@@ -603,7 +662,8 @@ def build_group(g):
     # hero3d-embed.js mounts a sticky scroll-driven scene in #hero-3d and lifts the breadcrumb/eyebrow/h1
     # out of the .hero.plain that directly follows it.
     scripts = '<script src="/assets/hero3d-embed.js" defer></script>\n' if g.get("hero3d") else ""
-    write(f"/commodities/{g['slug']}/index.html", page(g["name"], meta_desc(g["lead"]), "\n".join(body), body_scripts=scripts))
+    write(f"/commodities/{g['slug']}/index.html", page(g["name"], meta_desc(g["lead"]), "\n".join(body), body_scripts=scripts),
+          seo={"crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/"), (g["name"], group_url(g["slug"]))]})
 
 
 def col_img(src, alt=""):
@@ -740,6 +800,9 @@ PRODUCT_CSS = """
 .pp-pics.pm img + img { aspect-ratio: 2 / 1; background: #06121A; }
 .pp-region { margin: 0 0 16px; font-size: 17px; line-height: 1.45; font-weight: 500; color: #1D4A3B; }
 .pp-mix { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 90px); align-items: center; margin-top: 34px; }
+.pp-mix.with-photo { grid-template-columns: 3fr 4fr; gap: 14px; margin-top: 14px; }   /* lines up under the two pictures above it */
+.pp-mix.with-photo > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: #111; }
+.pp-mix-side { display: grid; gap: clamp(22px, 2.6vw, 34px); padding-left: clamp(18px, 3vw, 46px); }
 .pp-bar-t { margin: 0; text-transform: uppercase; letter-spacing: .22em; font-weight: 500; font-size: 12px; color: #1D4A3B; }
 .pp-bar { display: flex; height: 13px; margin: 12px 0 16px; border: 1px solid #56635D; }
 .pp-bar span { display: block; height: 100%; }
@@ -777,7 +840,8 @@ PRODUCT_CSS = """
   .pp-types.text, .pp-types.text.n4 { gap: 12px; }
   .pp-feats { grid-template-columns: 1fr 1fr; }
   .pp-stats { grid-template-columns: 1fr 1fr; gap: 26px 18px; }
-  .pp-pics, .pp-mix, .pp-drops, .pp-duo { grid-template-columns: 1fr; }
+  .pp-pics, .pp-mix, .pp-mix.with-photo, .pp-drops, .pp-duo { grid-template-columns: 1fr; }
+  .pp-mix.with-photo { gap: 26px; } .pp-mix-side { padding-left: 0; }
   .pp-grades .pp-type { flex-basis: calc((100% - 16px) / 2); }
   .pp-apps ul { grid-template-columns: 1fr; }
 }
@@ -987,7 +1051,14 @@ def product_body(p):
             if Rs.get("facts"):   # the two facts beside the bar, each marked in the bar's first colour
                 call = f'<div class="pp-facts" style="--fc:{bar["parts"][0][2]}">' + "".join(f'<p class="pp-call">{esc(t)}</p>' for t in Rs["facts"]) + "</div>"
             total = f'<p class="pp-total">{esc(bar["total"])}</p>' if bar.get("total") else ""
-            res += f'<div class="pp-mix"><div><p class="pp-bar-t">{esc(bar["title"])}</p><div class="pp-bar" role="img" aria-label="{esc_attr(", ".join(f"{n} {v}%" for n, v, _ in bar["parts"]))}">{segs}</div><div class="pp-legend">{legend}</div>{total}</div>{call}</div>'
+            mix = f'<div><p class="pp-bar-t">{esc(bar["title"])}</p><div class="pp-bar" role="img" aria-label="{esc_attr(", ".join(f"{n} {v}%" for n, v, _ in bar["parts"]))}">{segs}</div><div class="pp-legend">{legend}</div>{total}</div>{call}'
+            # the client's Sulphur layout (2026-12-03): the product's own photo under the source photo, with the bar and
+            # the two facts stacked beside it
+            photo = None if standin else Rs.get("photo")
+            if photo and pp_exists(photo[0]):
+                res += f'<div class="pp-mix with-photo"><img src="{photo[0]}?v=1" alt="{esc_attr(photo[1])}" loading="lazy" decoding="async"><div class="pp-mix-side">{mix}</div></div>'
+            else:
+                res += f'<div class="pp-mix">{mix}</div>'
     drops = [(0 if t == "Source of origin" else 1, t, h) for t, h in P.get("drops", [])]
     proc = ""
     for ph, steps in PP.PROCEDURES:
@@ -1058,7 +1129,10 @@ def build_product(p):
     if rel:
         body.append(section(grid(rel, "c3"), title="Related products", id_="related"))
     body.append(cta(C.ENQUIRY["h2"], C.ENQUIRY["p"], "commodities"))
-    write(f"{product_url(p['slug'])}index.html", page(short_name(p["slug"]), meta_desc(p["hero"][-1] if len(p["hero"]) > 1 and len(clean(p["hero"][0])) < 70 else p["hero"][0]), "\n".join(body), extra_head=PRODUCT_CSS, head_tags=PRODUCT_FONTS, body_scripts=product_contact("/commodities/", p["slug"])))
+    write(f"{product_url(p['slug'])}index.html", page(short_name(p["slug"]), meta_desc(p["hero"][-1] if len(p["hero"]) > 1 and len(clean(p["hero"][0])) < 70 else p["hero"][0]), "\n".join(body), extra_head=PRODUCT_CSS, head_tags=PRODUCT_FONTS, body_scripts=product_contact("/commodities/", p["slug"])),
+          seo={"image": next((i for i in (f"/assets/products/hero/{p['slug']}.jpg", f"/assets/products/{p['slug']}.jpg") if pp_exists(i)), None),
+               "noindex": p["slug"] in HIDDEN_PRODUCTS,   # a hidden product stays out of Google too
+               "crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/"), (g["name"], group_url(g["slug"])), (short_name(p["slug"]), product_url(p["slug"]))]})
 
 
 ARRIVE_LOGO = ('<svg class="arrive-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">'
@@ -1122,7 +1196,8 @@ def build_engineering_hub():
     # (the cone fender line drawing under the hero was tried and removed, user 2026-11-06; eng-draw.html is kept, unused)
     scripts = ('<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>\n'
                '<script src="/assets/arrive.js?v=1203b" defer></script>\n<script src="/assets/eng.js?v=2611a" defer></script>\n')
-    write("/engineering/index.html", page("Engineering Solutions", meta_desc(H["lead"]), "\n".join(body), body_scripts=scripts, body_class="eng"))
+    write("/engineering/index.html", page("Engineering Solutions", meta_desc(H["lead"]), "\n".join(body), body_scripts=scripts, body_class="eng"),
+          seo={"crumbs": [("Home", "/"), ("Engineering Solutions", "/engineering/")]})
 
 
 def build_principal(pr):
@@ -1145,7 +1220,9 @@ def build_principal(pr):
         body.append(render_section(s))
     body.append(cta(pr.get("cta_h") or ENG_CTA_H, pr.get("cta_p") or ENG_CTA_P, "engineering"))
     scripts = '<script src="/assets/spin-row.js?v=7" defer></script>' if any(s.get("fuels") or s.get("media") or s.get("diagram") for s in pr["sections"]) else ""
-    write(f"/engineering/{pr['slug']}/index.html", page(pr["name"], meta_desc(pr["hero"][0]), "\n".join(body), body_scripts=scripts + back_btn("/engineering/"), body_class="eng"))
+    write(f"/engineering/{pr['slug']}/index.html", page(pr["name"], meta_desc(pr["hero"][0]), "\n".join(body), body_scripts=scripts + back_btn("/engineering/"), body_class="eng"),
+          seo={"noindex": pr["slug"] in HIDDEN_PRINCIPALS,   # a hidden principal stays out of Google too
+               "crumbs": [("Home", "/"), ("Engineering Solutions", "/engineering/"), (pr["name"], f"/engineering/{pr['slug']}/")]})
 
 
 def avatar_svg(name):
@@ -1717,7 +1794,8 @@ def build_about():
     head_tags = ('<script type="importmap">{ "imports": { "three": "/assets/vendor/three.module.js?v=160", '
                  '"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>\n')
     scripts = '<script src="/assets/team-lookbook.js?v=14" defer></script>\n<script src="/assets/voyage.js?v=10" defer></script>\n<script type="module" src="/assets/team-globe.js?v=16"></script>\n'
-    write("/about/index.html", page("About", meta_desc(A["story"][0]), "\n".join(body), extra_head=ABOUT_CSS, head_tags=head_tags, body_scripts=scripts))
+    write("/about/index.html", page("About", meta_desc(A["story"][0]), "\n".join(body), extra_head=ABOUT_CSS, head_tags=head_tags, body_scripts=scripts),
+          seo={"ld": [ORG], "crumbs": [("Home", "/"), ("About", "/about/")]})
 
 
 CONTACT_CSS = """
@@ -1922,14 +2000,15 @@ def build_contact():
                  '"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>\n')
     body_scripts = '<script type="module" src="/assets/globe.js?v=28"></script>\n'
     write("/contact/index.html", page("Contact", meta_desc(K["lead"]), "\n".join(body), extra_head=CONTACT_CSS,
-                                      head_tags=head_tags, body_scripts=body_scripts))
+                                      head_tags=head_tags, body_scripts=body_scripts),
+          seo={"image": "/assets/contact-office.jpg", "ld": [ORG], "crumbs": [("Home", "/"), ("Contact", "/contact/")]})
 
 
 def build_legal():
     for slug, title in C.LEGAL:
         body = hero_plain([("Home", "/"), (title, None)], "Legal", title,
                           [f"The {title} text for hexahessman.com will follow. For any questions in the meantime, contact inquiry@hexahessman.com."])
-        write(f"/{slug}/index.html", page(title, f"{title} for hexahessman.com.", body))
+        write(f"/{slug}/index.html", page(title, f"{title} for hexahessman.com.", body), seo={"sitemap": False})   # no text yet: not offered to Google
 
 
 def build_404():
@@ -1937,6 +2016,197 @@ def build_404():
                       ["The page you are looking for has moved or does not exist."],
                       btns=None) + section(buttons(["View all commodities", "Request a quote"]), id_="links")
     write("/404.html", page("Page not found", "The page you are looking for has moved or does not exist.", body))
+
+
+# ------------------------------------------------------------------ Insights (the blog)
+import insights as INS
+
+INSIGHTS_CSS = """
+/* Insights (client's blog posts, 2026-12-03): the heading on the site's green, then a white reading page like the product
+   pages: Montserrat words, League Spartan headings, Barlow charts with a dark green header row */
+.ins-hero { padding: 170px 0 clamp(34px, 4.6vw, 60px); }
+.ins-hero .eyebrow a { text-decoration: none; }
+.ins-hero .eyebrow a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ins-hero h1 { max-width: 24ch; margin-top: 14px; font-size: clamp(30px, 3.6vw, 54px); line-height: .96; }
+.ins-dek { margin-top: 20px; max-width: 64ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; color: var(--ink-soft); }
+.ins-date { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.ins { --ins-green: #142B21; --ins-soft: #5F6964; background: #fff; color: #0C1410; }
+.ins-w { width: min(1280px, calc(100% - 2 * var(--gutter))); margin: 0 auto; padding: clamp(26px, 3.6vw, 52px) 0 clamp(48px, 6vw, 88px);
+  display: grid; grid-template-columns: minmax(0, 820px) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 88px); align-items: start; }
+.ins-main { min-width: 0; }
+.ins-main p, .ins-main li { max-width: none; font-size: clamp(16px, 1.15vw, 17.5px); line-height: 1.7; color: #26302B; }
+.ins-main > p { margin: 0 0 1.15em; }
+.ins-main h2 { margin: clamp(34px, 4vw, 52px) 0 16px; font-size: clamp(23px, 2.1vw, 31px); line-height: 1.04; color: #000; scroll-margin-top: 110px; }
+.ins-main ul, .ins-main ol { margin: 0 0 1.2em; padding-left: 1.4em; }
+.ins-main li { margin-bottom: .55em; padding-left: .2em; }
+.ins-main li::marker { color: var(--ins-soft); font-weight: 600; }
+.ins-main strong { font-weight: 700; color: #0C1410; }
+.ins-main a { color: #14553A; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ins-main a:hover { color: #000; }
+.ins-fig { margin: clamp(24px, 3vw, 36px) 0; }
+.ins-fig.top { margin-top: 0; }
+.ins-fig img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 16 / 9); object-fit: cover; border-radius: 14px; background: #EEF0EE; }
+.ins-fig figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--ins-soft); }
+.ins-tw { overflow-x: auto; margin: 0 0 1.3em; }
+.ins-t { width: 100%; border-collapse: collapse; font-family: var(--chart); font-size: 15px; line-height: 1.45; }
+.ins-t.wide { min-width: 660px; }
+.ins-t thead th { background: var(--ins-green); color: #fff; text-align: left; vertical-align: bottom; text-transform: uppercase; font-weight: 600; font-size: 12.5px; letter-spacing: .02em; padding: 10px 12px; }
+.ins-t tbody th { text-align: left; font-weight: 600; padding: 12px; vertical-align: top; color: #0C1410; }
+.ins-t td { padding: 12px; vertical-align: top; color: #2B332F; }
+.ins-t tbody tr { border-bottom: 1px solid #C5CCC8; }
+.ins-t tbody tr:last-child { border-bottom: 2px solid #7D8A84; }
+.ins-t.c2 tbody th { width: 34%; }
+.ins-swipe { display: none; }
+.ins-end { margin-top: clamp(30px, 4vw, 46px); padding-top: 22px; border-top: 1px solid #C5CCC8; }
+.ins-main .ins-end p { margin: 0 0 12px; font-size: 15px; line-height: 1.65; }
+.ins-toc { position: sticky; top: 112px; padding-top: 4px; }
+.ins-toc p { margin: 0 0 12px; font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ins-soft); }
+.ins-toc a { display: block; padding: 7px 0 7px 14px; border-left: 2px solid #DDE2DF; font-size: 14px; line-height: 1.35; color: #3A443F; text-decoration: none; transition: border-color .2s, color .2s; }
+.ins-toc a:hover { border-color: var(--ins-green); color: #000; }
+@media (max-width: 1020px) { .ins-w { grid-template-columns: minmax(0, 1fr); } .ins-toc { display: none; } }
+@media (max-width: 700px) { .ins-hero { padding-top: 132px; } .ins-main .ins-swipe { display: block; margin: 0 0 8px; font-size: 12.5px; line-height: 1.4; color: var(--ins-soft); }
+  .ins-t { font-size: 14px; } .ins-t thead th, .ins-t tbody th, .ins-t td { padding: 9px 9px; } .ins-fig img { border-radius: 10px; } }
+/* the list of posts: the newest across the top, the rest three to a row; a photo, the heading and its line, no boxes */
+.ins-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(34px, 4vw, 60px) clamp(20px, 2.6vw, 36px); }
+.ins-card { display: block; text-decoration: none; }
+.ins-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; background: var(--paper-3); }
+.ins-card h2 { margin-top: 18px; font-family: var(--sans); font-weight: 600; text-transform: none; font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.005em; line-height: 1.25; transition: color .35s ease; }
+.ins-card p { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.ins-card .more { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 500; }
+.ins-card:hover h2, .ins-card:focus-visible h2 { color: var(--accent); }
+.ins-card.first { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 3.6vw, 60px); align-items: center; }
+.ins-card.first h2 { margin-top: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(24px, 2.5vw, 38px); letter-spacing: -.03em; line-height: 1; }
+.ins-card.first p { font-size: clamp(15px, 1.15vw, 17px); }
+#posts { padding-top: clamp(18px, 2.6vw, 36px); }
+@media (max-width: 900px) { .ins-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .ins-list { grid-template-columns: minmax(0, 1fr); } .ins-card.first { grid-template-columns: minmax(0, 1fr); gap: 0; } .ins-card.first h2 { margin-top: 18px; } }
+"""
+INS_V = "1"   # bump when a post's photo file changes
+
+
+def ins_inline(t):
+    """the client's words with **bold** and [linked words](address) turned into HTML; nothing else is touched"""
+    out = _html.escape(t, quote=False)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+
+    def link(m):
+        href = m.group(2)
+        ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
+        return f'<a href="{href}"{ext}>{m.group(1)}</a>'
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, out)
+
+
+def ins_date(d):
+    y, m, day = d.split("-")
+    return f"{int(day)} {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][int(m) - 1]} {y}"
+
+
+def ins_img(file, alt, sizes, first=False):
+    """a post photo: the 800px copy for phones and cards, the full file for wide screens"""
+    src = INS.IMG + file
+    try:
+        from PIL import Image as _Im
+        w, h = _Im.open(os.path.join(ROOT, src.lstrip("/"))).size
+    except Exception:
+        w, h = 1600, 900
+    m = src[:-4] + "-m.jpg"
+    srcset = f' srcset="{m}?v={INS_V} 800w, {src}?v={INS_V} {w}w" sizes="{sizes}"' if pp_exists(m) and w > 800 else ""
+    load = ' fetchpriority="high"' if first else ' loading="lazy" decoding="async"'
+    return f'<img src="{src}?v={INS_V}"{srcset} alt="{_html.escape(alt, quote=True)}" width="{w}" height="{h}"{load}>', w, h
+
+
+def ins_fig(file, alt, cap, credit, first=False):
+    img, w, h = ins_img(file, alt, "(max-width: 1020px) 100vw, 820px", first)
+    ar = f' style="--ar:{w} / {h}"' if w / h > 16 / 9 else ""   # shown 16:9 as in the client's document; a wider picture keeps its own shape
+    return f'<figure class="ins-fig{" top" if first else ""}"{ar}>{img}<figcaption>{_html.escape(cap, quote=False)} <em>{_html.escape(credit, quote=False)}</em></figcaption></figure>'
+
+
+def ins_table(heads, rows):
+    wide = len(heads) >= 4
+    thead = "".join(f'<th scope="col">{_html.escape(h, quote=False)}</th>' for h in heads)
+    body = "".join("<tr>" + f'<th scope="row">{_html.escape(r[0], quote=False)}</th>' + "".join(f"<td>{_html.escape(c, quote=False)}</td>" for c in r[1:]) + "</tr>" for r in rows)
+    hint = '<p class="ins-swipe" aria-hidden="true">Swipe sideways for every column <span>→</span></p>' if wide else ""
+    focus = ' tabindex="0"' if wide else ""
+    return f'{hint}<div class="ins-tw"{focus}><table class="ins-t c{len(heads)}{" wide" if wide else ""}"><thead><tr>{thead}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def ins_url(slug):
+    return f"/insights/{slug}/"
+
+
+def build_insights():
+    posts = INS.POSTS
+    by_slug = {p["slug"]: p for p in posts}
+    blog_id = SITE + "/insights/#blog"
+    stamp = lambda d: d + "T08:00:00+08:00"
+    e = lambda t: _html.escape(t, quote=False)
+    # ---- each post
+    for P in posts:
+        url = ins_url(P["slug"])
+        hero_file, hero_alt, hero_cap, hero_credit = P["hero"]
+        main, toc, used = [ins_fig(hero_file, hero_alt, hero_cap, hero_credit, first=True)], [], set()
+        for b in P["body"]:
+            k = b[0]
+            if k == "h2":
+                hid = slugify(b[1]) or "part"
+                while hid in used:
+                    hid += "-2"
+                used.add(hid)
+                toc.append((hid, b[1]))
+                main.append(f'<h2 id="{hid}">{e(b[1])}</h2>')
+            elif k == "p":
+                main.append(f"<p>{ins_inline(b[1])}</p>")
+            elif k in ("ul", "ol"):
+                main.append(f"<{k}>" + "".join(f"<li>{ins_inline(i)}</li>" for i in b[1]) + f"</{k}>")
+            elif k == "table":
+                main.append(ins_table(b[1], b[2]))
+            elif k == "fig":
+                main.append(ins_fig(*b[1:]))
+        rel = " · ".join(f'<a href="{ins_url(s)}">{e(t)}</a>' for t, s in P["related"] if s in by_slug)
+        src = " · ".join(f'<a href="{u}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in P["sources"])
+        main.append(f'<div class="ins-end"><p><strong>Related reading:</strong> {rel}</p><p><strong>Sources:</strong> {src}</p></div>')
+        aside = '<aside class="ins-toc" aria-label="On this page"><p>On this page</p>' + "".join(f'<a href="#{i}">{e(t)}</a>' for i, t in toc) + "</aside>"
+        body = ['<article>\n<header class="ins-hero"><div class="wrap">\n'
+                '  <p class="eyebrow"><a href="/insights/">Insights</a></p>\n'
+                f'  <h1>{e(P["h1"])}</h1>\n'
+                f'  <p class="ins-dek">{e(P["dek"])}</p>\n'
+                f'  <p class="ins-date"><time datetime="{P["date"]}">{ins_date(P["date"])}</time></p>\n'
+                '</div></header>\n<div class="ins"><div class="ins-w"><div class="ins-main">\n'
+                + "\n".join(main) + f"\n</div>\n{aside}</div></div>\n</article>"]
+        prods = [q for q in P.get("products", []) if q in PRODUCT_BY_SLUG and q not in HIDDEN_PRODUCTS][:3]
+        if prods:
+            cards = [card(short_name(q), HUB_LEADS.get(q) or descriptor(q), href=product_url(q), more="View product →") for q in prods]
+            body.append(section(grid(cards, "c3"), title="Related products", id_="related", cls="section flush"))
+        body.append(cta(C.ENQUIRY["h2"], C.ENQUIRY["p"], "commodities"))
+        when, changed = stamp(P["date"]), stamp(P.get("updated") or P["date"])
+        article = {"@type": "BlogPosting", "@id": SITE + url + "#article", "mainEntityOfPage": SITE + url, "url": SITE + url,
+                   "headline": P["h1"], "description": P["desc"], "image": [SITE + INS.IMG + hero_file],
+                   "datePublished": when, "dateModified": changed,
+                   "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "keywords": P["keyword"], "inLanguage": "en",
+                   "isPartOf": {"@type": "Blog", "@id": blog_id, "name": "HexaHessman Insights", "url": SITE + "/insights/"}}
+        write(f"{url}index.html", page(P["h1"], P["desc"], "\n".join(body), extra_head=INSIGHTS_CSS, full_title=P["title"],
+                                        body_scripts=back_btn("/insights/")),
+              seo={"type": "article", "image": INS.IMG + hero_file, "published": when, "modified": changed,
+                   "pictures": [INS.IMG + hero_file] + [INS.IMG + x[1] for x in P["body"] if x[0] == "fig"],
+                   "ld": [article, ORG], "crumbs": [("Home", "/"), ("Insights", "/insights/"), (P["h1"], url)]})
+    # ---- the list of posts, newest first (posts of the same day keep the order of insights.POSTS)
+    order = sorted(posts, key=lambda p: p["date"], reverse=True)
+    cards = []
+    for i, P in enumerate(order):
+        sizes = "(max-width: 620px) 100vw, (max-width: 900px) 50vw, " + ("60vw" if i == 0 else "33vw")
+        img, _, _ = ins_img(P["hero"][0], P["hero"][1], sizes, first=i == 0)
+        cards.append(f'<a class="ins-card{" first" if i == 0 else ""}" href="{ins_url(P["slug"])}">{img}<div><h2>{e(P["h1"])}</h2>'
+                     f'<p>{e(P["dek"])}</p><span class="more">Read article →</span></div></a>')
+    lead = "Market notes and buyer’s guides from our Commodity Supply desk."
+    body = [f'<section class="hero plain"><div class="wrap"><h1>Insights</h1><p class="lead">{lead}</p></div></section>',
+            section(f'<div class="ins-list">{"".join(cards)}</div>', id_="posts", cls="section flush"),
+            cta(C.ENQUIRY["h2"], C.ENQUIRY["p"], "commodities")]
+    blog = {"@type": "Blog", "@id": blog_id, "name": "HexaHessman Insights", "url": SITE + "/insights/", "publisher": {"@id": ORG_ID}, "inLanguage": "en",
+            "blogPost": [{"@type": "BlogPosting", "headline": P["h1"], "url": SITE + ins_url(P["slug"]), "datePublished": stamp(P["date"]),
+                          "image": SITE + INS.IMG + P["hero"][0]} for P in order]}
+    write("/insights/index.html", page("Insights", "Market notes and buyer’s guides from the HexaHessman Commodity Supply desk: sulphur, phosphate fertilizers, urea, semi-coke and bitumen.",
+                                       "\n".join(body), extra_head=INSIGHTS_CSS, full_title="Insights: Commodity Market Notes and Buyer’s Guides · HexaHessman"),
+          seo={"image": INS.IMG + order[0]["hero"][0], "ld": [blog, ORG], "crumbs": [("Home", "/"), ("Insights", "/insights/")]})
 
 
 TEAM_CUT = {}   # person -> their cut-out photo, when the website editor gave them a new one
@@ -2055,6 +2325,47 @@ def apply_cms_lists():
     C.PARTNERS = logos
 
 
+def build_seo_files():
+    """robots.txt and sitemap.xml for search engines, after the editors' changes are in the pages.
+    sitemap.xml lists every page offered to Google (not the hidden products, the empty legal pages or the 404 page) with
+    the day it last changed. data/sitemap.json remembers each page's fingerprint and that day, so a page's date moves
+    only when the page itself changes."""
+    import hashlib, datetime
+    store_path = os.path.join(ROOT, "data", "sitemap.json")
+    try:
+        with open(store_path, encoding="utf-8") as f:
+            store = json.load(f)
+    except Exception:
+        store = {}
+    today = datetime.date.today().isoformat()
+    new, rows = {}, []
+    for url, images in [("/", [])] + SITEMAP:
+        rel = url.lstrip("/") + ("index.html" if url.endswith("/") else "")
+        try:
+            with open(os.path.join(ROOT, rel), "rb") as f:
+                h = hashlib.sha1(f.read()).hexdigest()[:16]
+        except OSError:
+            continue
+        old = store.get(url) or {}
+        day = old["d"] if old.get("h") == h and old.get("d") else today
+        new[url] = {"h": h, "d": day}
+        pics = "".join(f"<image:image><image:loc>{SITE}{i}</image:loc></image:image>" for i in images)
+        rows.append(f"  <url><loc>{SITE}{url}</loc><lastmod>{day}</lastmod>{pics}</url>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                + "\n".join(rows) + "\n</urlset>\n")
+    os.makedirs(os.path.dirname(store_path), exist_ok=True)
+    with open(store_path, "w", encoding="utf-8") as f:
+        json.dump(new, f, indent=1, sort_keys=True)
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write("# hexahessman.com: every page is open to search engines.\n"
+                "# The website editor (/admin/) is kept out of search results by a noindex header (vercel.json), not here,\n"
+                "# so that search engines can read that header.\n"
+                "User-agent: *\nAllow: /\nDisallow: /api/\n\n"
+                f"Sitemap: {SITE}/sitemap.xml\n")
+    print(f"seo: sitemap.xml with {len(rows)} pages, robots.txt")
+
+
 def main():
     apply_cms_lists()
     build_commodities_hub()
@@ -2067,6 +2378,7 @@ def main():
         build_principal(pr)
     build_about()
     build_contact()
+    build_insights()
     build_legal()
     build_404()
     for w in WRITTEN:
@@ -2076,6 +2388,7 @@ def main():
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cms"))
     import cms
     cms.run()
+    build_seo_files()
 
 
 if __name__ == "__main__":

@@ -319,7 +319,7 @@ async function viewDashboard() {
   const counts = days.map(d => { const a = d.getTime(), b = a + 86400000; const hs = HIST.filter(h => { const t = new Date(h.at).getTime(); return t >= a && t < b; }); return [hs.filter(h => h.after != null).length, hs.filter(h => h.after == null).length]; });
   const max = Math.max(4, ...counts.map(c => Math.max(c[0], c[1])));
   // pages by area, and how many of each have been edited
-  const areas = ["Home", "Commodities", "Engineering", "Company", "Legal and other"];
+  const areas = ["Home", "Commodities", "Engineering", "Company", "Insights", "Legal and other"];
   const byArea = areas.map(a => { const ps = SEED.pages.filter(p => p.area === a); return { a, n: ps.length, e: ps.filter(pageChanged).length }; });
   const editedPages = SEED.pages.filter(pageChanged).length;
   const C = 2 * Math.PI * 52, frac = SEED.pages.length ? editedPages / SEED.pages.length : 0, wait = SEED.pages.filter(pageWaiting).length / Math.max(1, SEED.pages.length);
@@ -391,7 +391,7 @@ const bindRows = () => $$("tr[data-go]", view()).forEach(tr => tr.onclick = () =
 /* ---------- pages ---------- */
 let pagesFilter = "All";
 function viewPages() {
-  const areas = ["All", "Home", "Commodities", "Engineering", "Company", "Legal and other"];
+  const areas = ["All", "Home", "Commodities", "Engineering", "Company", "Insights", "Legal and other"];
   const draw = () => {
     const ps = SEED.pages.filter(p => pagesFilter === "All" || p.area === pagesFilter);
     $("#pagesBody").innerHTML = pagesTable(ps); paintIcons($("#pagesBody")); bindRows();

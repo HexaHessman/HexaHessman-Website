@@ -1,0 +1,166 @@
+{
+ "/": {
+  "d": "2026-12-03",
+  "h": "76d498922e55f060"
+ },
+ "/about/": {
+  "d": "2026-12-03",
+  "h": "7f9597d781916acb"
+ },
+ "/commodities/": {
+  "d": "2026-12-03",
+  "h": "42a6bced880340d8"
+ },
+ "/commodities/biomass/": {
+  "d": "2026-12-03",
+  "h": "4b522b2ccb288f95"
+ },
+ "/commodities/biomass/coconut-shell-charcoal/": {
+  "d": "2026-12-03",
+  "h": "c38a4b1575f4f2c9"
+ },
+ "/commodities/biomass/wood-chips/": {
+  "d": "2026-12-03",
+  "h": "1ae466fd7a289e52"
+ },
+ "/commodities/fertilizer-phosphate/": {
+  "d": "2026-12-03",
+  "h": "41551fd974b47879"
+ },
+ "/commodities/fertilizer-phosphate/ammonium-sulphate/": {
+  "d": "2026-12-03",
+  "h": "a88ec4ac8c8ad7bf"
+ },
+ "/commodities/fertilizer-phosphate/dap/": {
+  "d": "2026-12-03",
+  "h": "964a178b9f3d00e7"
+ },
+ "/commodities/fertilizer-phosphate/map/": {
+  "d": "2026-12-03",
+  "h": "d84d660c066f59db"
+ },
+ "/commodities/fertilizer-phosphate/phosphoric-acid/": {
+  "d": "2026-12-03",
+  "h": "4a991147687fb529"
+ },
+ "/commodities/fertilizer-phosphate/rock-phosphate/": {
+  "d": "2026-12-03",
+  "h": "04f90409c38e8348"
+ },
+ "/commodities/fertilizer-phosphate/sulphur/": {
+  "d": "2026-12-03",
+  "h": "74fcd00d8a74799a"
+ },
+ "/commodities/fertilizer-phosphate/sulphuric-acid/": {
+  "d": "2026-12-03",
+  "h": "b675f9386a1d6c71"
+ },
+ "/commodities/fertilizer-phosphate/urea/": {
+  "d": "2026-12-03",
+  "h": "f400e4b27d6375ec"
+ },
+ "/commodities/industrial-chemicals/": {
+  "d": "2026-12-03",
+  "h": "1ee25d6498ad0c42"
+ },
+ "/commodities/industrial-chemicals/caustic-soda/": {
+  "d": "2026-12-03",
+  "h": "330b1aa386fc8fc9"
+ },
+ "/commodities/industrial-chemicals/methanol/": {
+  "d": "2026-12-03",
+  "h": "e42d38286ee986cd"
+ },
+ "/commodities/industrial-chemicals/soda-ash/": {
+  "d": "2026-12-03",
+  "h": "57df581a8d34af59"
+ },
+ "/commodities/metallurgical-reductants/": {
+  "d": "2026-12-03",
+  "h": "a03ecb4f37170833"
+ },
+ "/commodities/metallurgical-reductants/calcined-pet-coke/": {
+  "d": "2026-12-03",
+  "h": "96669fec3d27fb3f"
+ },
+ "/commodities/metallurgical-reductants/graphite-pet-coke/": {
+  "d": "2026-12-03",
+  "h": "240cc652097ce490"
+ },
+ "/commodities/metallurgical-reductants/metallurgical-coke/": {
+  "d": "2026-12-03",
+  "h": "518730e48c49133a"
+ },
+ "/commodities/metallurgical-reductants/semi-coke/": {
+  "d": "2026-12-03",
+  "h": "b53feacc629e3413"
+ },
+ "/commodities/petroleum-oilfield/": {
+  "d": "2026-12-03",
+  "h": "a941fad432443544"
+ },
+ "/commodities/petroleum-oilfield/barite-powder/": {
+  "d": "2026-12-03",
+  "h": "701052bd284f1caa"
+ },
+ "/commodities/petroleum-oilfield/bentonite/": {
+  "d": "2026-12-03",
+  "h": "79af338cdc08ac68"
+ },
+ "/commodities/petroleum-oilfield/bitumen/": {
+  "d": "2026-12-03",
+  "h": "80544b20e0e3bc02"
+ },
+ "/contact/": {
+  "d": "2026-12-03",
+  "h": "7be8b4c184942d9b"
+ },
+ "/engineering/": {
+  "d": "2026-12-03",
+  "h": "6804eb081dc2b916"
+ },
+ "/engineering/manntek/": {
+  "d": "2026-12-03",
+  "h": "ce5ae43763697bd6"
+ },
+ "/engineering/shibata/": {
+  "d": "2026-12-03",
+  "h": "5ff2dcf8feb691bc"
+ },
+ "/engineering/straatman/": {
+  "d": "2026-12-03",
+  "h": "71dbc44e9cf91e85"
+ },
+ "/insights/": {
+  "d": "2026-12-04",
+  "h": "970530f277f2a51c"
+ },
+ "/insights/bitumen-grades-packaging-guide/": {
+  "d": "2026-12-04",
+  "h": "fabd61336d2b9307"
+ },
+ "/insights/buying-sulphur-safely/": {
+  "d": "2026-12-04",
+  "h": "f93d390c64f5407e"
+ },
+ "/insights/granular-sulphur-specifications/": {
+  "d": "2026-12-04",
+  "h": "c63b0b92719bd0d8"
+ },
+ "/insights/map-vs-dap-phosphate-fertilizer/": {
+  "d": "2026-12-04",
+  "h": "6f75a715995bcd79"
+ },
+ "/insights/semi-coke-ferroalloy-reductant/": {
+  "d": "2026-12-04",
+  "h": "4c1ac3126020eedd"
+ },
+ "/insights/southeast-asia-sulphur-imports/": {
+  "d": "2026-12-04",
+  "h": "876cfd0ad17086a8"
+ },
+ "/insights/urea-granular-vs-prilled/": {
+  "d": "2026-12-04",
+  "h": "81f952b3e9eeb490"
+ }
+}

@@ -365,6 +365,8 @@ for _slug, _n in NAMES.items():
 # Sulphur: the client's own trade map in place of the one drawn here (client, 2026-12-03); the Galkynyş photo stays beside it
 PAGES["sulphur"]["resources"]["images"] = [(R + "sulphur-source.jpg", "The Galkynyş gas field plant in Turkmenistan, seen from above"),
                                            (R + "sulphur-map.jpg", "Sulphur: global supply and trade flows map")]
+# and, as on the client's Sulphur page, the product's own photo (their sample bags) under the source photo, beside the bar
+PAGES["sulphur"]["resources"]["photo"] = (R + "sulphur-photo.jpg", "Granular sulphur samples from HexaHessman")
 
 # The main origins on each of the client's trade maps ("Key overview: Origins", copied as written), shown first in the
 # product's Source of origin drop-down (client, 2026-12-03). Base Oil has no map, so none.

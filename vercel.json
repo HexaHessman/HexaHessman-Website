@@ -23,6 +23,15 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/(logo|eng-draw|sulphur3d).html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "redirects": [

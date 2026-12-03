@@ -54,7 +54,7 @@
       ${d.groups.map(g => `<div class="drawer-group">${g.title ? `<div class="drawer-group-title">${g.href ? `<a href="${g.jump || g.href}">${g.title}</a>` : g.title}</div>` : ''}${g.items.map(([l, h]) => link(l, h, g.href ? g : null)).join('')}</div>`).join('')}
       <a class="drawer-all" href="${d.href}">${d.footerLink[0]} <span aria-hidden="true">→</span></a></div></div>`; };
     return `<div class="drawer" data-lenis-prevent hidden>
-      <a href="/">Home</a>${sec('commodities')}${sec('engineering')}<a href="/about/">About</a><a href="/contact/">Contact</a>
+      <a href="/">Home</a>${sec('commodities')}${sec('engineering')}<a href="/about/">About</a><a href="/insights/">Insights</a><a href="/contact/">Contact</a>
       <a class="btn primary drawer-cta" href="/contact/#quote"><span>Request</span><span>a quote</span></a></div>`;
   }
 
@@ -66,6 +66,7 @@
         <a href="/commodities/" data-menu="commodities"${active('/commodities/')}>Commodities Supply<i class="chev"></i></a>
         <a href="/engineering/" data-menu="engineering"${active('/engineering/')}>Engineering Solutions<i class="chev"></i></a>
         <a href="/about/"${active('/about/')}>About</a>
+        <a href="/insights/"${active('/insights/')}>Insights</a>
         <a href="/contact/"${active('/contact/')}>Contact</a>
       </nav>
       <div class="actions"><a class="btn primary" href="/contact/#quote"><span>Request</span><span>a quote</span></a></div>

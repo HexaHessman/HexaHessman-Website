@@ -1,0 +1,8 @@
+# hexahessman.com: every page is open to search engines.
+# The website editor (/admin/) is kept out of search results by a noindex header (vercel.json), not here,
+# so that search engines can read that header.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.hexahessman.com/sitemap.xml

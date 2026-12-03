@@ -47,6 +47,7 @@ SHARED = [  # (file, name shown in the admin)
 MEDIA_JS = os.path.join(ROOT, "assets", "cms-media.js")
 SKIP_DIRS = {"admin", "api", "assets", "tools", "data", "supabase", "node_modules", "individual", "masters", "previews"}
 NOT_PAGES = {"logo.html", "sulphur3d.html", "eng-draw.html"}
+SITE = "https://www.hexahessman.com"   # as in tools/sitegen/build.py: share pictures and schema carry the full address
 
 
 def key_of(orig):
@@ -283,6 +284,12 @@ def scan_html(src, lookup=None, img_lookup=None):
                     return m.group(0)
                 out.append(ATTR.sub(sattr, tok[:head_end]) + tok[head_end:])
                 continue
+            if low.startswith("<script") and lookup and "application/ld+json" in tok[:tok.find(">") + 1]:
+                # the page's schema for search engines repeats some of its words (the heading, the Google description, the
+                # office address): a change to those words changes the schema too. It has no boxes of its own.
+                hits = {c: t for c, t in lookup.items() if json.dumps(c, ensure_ascii=False) in tok}
+                if hits:
+                    tok = replace_json_tokens(tok, hits, False, set())
             if low.startswith(("<!--", "<script", "<style", "<svg", "<template")):
                 out.append(tok)
                 continue
@@ -325,12 +332,18 @@ def scan_html(src, lookup=None, img_lookup=None):
                             (name == "meta" and anl == "content" and meta_props in ("og:image", "twitter:image")) or \
                             (anl == "src" and (cms_vid or (name in ("video", "source") and is_video(val)))):
                         kind = "share" if name == "meta" else "video" if (anl == "src" and name in ("video", "source")) else name
+                        own = name == "meta" and val.startswith(SITE + "/")   # the picture for shared links, with the site's full address
+                        if own:
+                            val = val[len(SITE):]
                         if lookup is None and img_lookup is None:
-                            if not val.startswith("data:"):
+                            if not val.startswith("data:") and not own:
                                 images.append({"src": val, "sec": section, "kind": kind})
                         elif img_lookup and img_hit(img_lookup, val):
                             hit = img_hit(img_lookup, val)
                             new = img_lookup[hit]
+                            if own and not is_video(new):
+                                seen.add("img:" + hit)
+                                return f'{sp}{an}="{html.escape((SITE if new.startswith("/") else "") + no_q(new), quote=True)}"'
                             # a photo spot takes a photo or a video; a video spot of the site's own takes only a video,
                             # and a poster or share picture only a photo
                             if (kind == "video" and not cms_vid and not is_video(new)) or (kind in ("share",) or anl == "poster") and is_video(new):
@@ -666,7 +679,7 @@ def apply(cms=None, quiet=False):
 def page_title(src):
     m = re.search(r"<title>(.*?)</title>", src, re.S)
     t = html.unescape(m.group(1)).strip() if m else ""
-    return re.sub(r"\s*·\s*HexaHessman$", "", t) or "Home"
+    return re.sub(r"\s*[·|]\s*HexaHessman$", "", t) or "Home"
 
 
 def area_of(url):
@@ -678,6 +691,8 @@ def area_of(url):
         return "Engineering"
     if url in ("/about/", "/contact/"):
         return "Company"
+    if url.startswith("/insights/"):
+        return "Insights"
     return "Legal and other"
 
 
