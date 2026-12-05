@@ -60,7 +60,9 @@ import product_pages as PP
 PP.enrich(C.PRODUCTS)   # more from the client's PDF and website (2026-11-11)
 PRODUCT_BY_SLUG = {p["slug"]: p for p in C.PRODUCTS}
 # products the client has asked to hide for now (2026-11-12): off the menu (site-header.js), the Commodities page
-# (cscroll.js HIDE), the group page and the Related products picks. Their pages are still built, so a direct link works.
+# (cscroll.js HIDE) and the Related products picks. Since 2026-12-06 their pages are not built either (user: remove the
+# pages nothing links to); their old addresses lead to their group on the Commodities page (vercel.json). The product's
+# words stay in content.py, so taking its slug out of this set brings the page back.
 HIDDEN_PRODUCTS = {"base-oil"}
 # principals hidden the same way (client, 2026-11-12: "to hide in the codes"): off the menu (site-header.js), the main
 # Engineering page (logo strip and its section) and the Contact form's list. The principal's own page is still built.
@@ -73,10 +75,6 @@ for g in C.GROUPS:
 for p in C.PRODUCTS:
     PRODUCT_NAME_TO_SLUG.setdefault(p["title"], p["slug"])
 PRODUCT_NAME_TO_SLUG.update(C.RELATED_ALIASES)
-
-
-def group_url(gslug):
-    return f"/commodities/{gslug}/"
 
 
 def product_url(pslug):
@@ -649,23 +647,6 @@ def build_commodities_hub():
         seo={"image": "/assets/commodities/crane-loop.jpg", "crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/")]})
 
 
-def build_group(g):
-    body = []
-    if g.get("hero3d"):
-        body.append('<section id="hero-3d" class="hero-3d"></section>')
-    body.append(hero_plain([("Home", "/"), ("Commodities Supply", "/commodities/"), (g["name"], None)],
-                           "Commodities Supply", g["name"], [g["lead"]]))
-    body.append(section(f'<p class="who">{esc(g["who"])}</p>', eyebrow="Who it’s for", id_="who"))
-    cards = [card(name, desc, href=f"{group_url(g['slug'])}{slug}/", more="View product →") for slug, name, desc in g["products"] if slug not in HIDDEN_PRODUCTS]
-    body.append(section(grid(cards, "c3"), title="Products", id_="products"))
-    body.append(cta(C.COMMODITIES_HUB["cta_h"], C.GROUP_CTA, "commodities"))
-    # hero3d-embed.js mounts a sticky scroll-driven scene in #hero-3d and lifts the breadcrumb/eyebrow/h1
-    # out of the .hero.plain that directly follows it.
-    scripts = '<script src="/assets/hero3d-embed.js" defer></script>\n' if g.get("hero3d") else ""
-    write(f"/commodities/{g['slug']}/index.html", page(g["name"], meta_desc(g["lead"]), "\n".join(body), body_scripts=scripts),
-          seo={"crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/"), (g["name"], group_url(g["slug"]))]})
-
-
 def col_img(src, alt=""):
     """a picture at the top of a column: cut-outs (png/webp from the profile) sit free on the page, photos fill a frame"""
     if not src:
@@ -1131,8 +1112,7 @@ def build_product(p):
     body.append(cta(C.ENQUIRY["h2"], C.ENQUIRY["p"], "commodities"))
     write(f"{product_url(p['slug'])}index.html", page(short_name(p["slug"]), meta_desc(p["hero"][-1] if len(p["hero"]) > 1 and len(clean(p["hero"][0])) < 70 else p["hero"][0]), "\n".join(body), extra_head=PRODUCT_CSS, head_tags=PRODUCT_FONTS, body_scripts=product_contact("/commodities/", p["slug"])),
           seo={"image": next((i for i in (f"/assets/products/hero/{p['slug']}.jpg", f"/assets/products/{p['slug']}.jpg") if pp_exists(i)), None),
-               "noindex": p["slug"] in HIDDEN_PRODUCTS,   # a hidden product stays out of Google too
-               "crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/"), (g["name"], group_url(g["slug"])), (short_name(p["slug"]), product_url(p["slug"]))]})
+               "crumbs": [("Home", "/"), ("Commodities Supply", "/commodities/"), (short_name(p["slug"]), product_url(p["slug"]))]})
 
 
 ARRIVE_LOGO = ('<svg class="arrive-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">'
@@ -2369,10 +2349,11 @@ def build_seo_files():
 def main():
     apply_cms_lists()
     build_commodities_hub()
-    for g in C.GROUPS:
-        build_group(g)
+    # no page per product group any more (2026-12-06): a group is its part of the Commodities page, /commodities/#<group>,
+    # which is where the menu's group names and the groups' old addresses (vercel.json) lead
     for p in C.PRODUCTS:
-        build_product(p)
+        if p["slug"] not in HIDDEN_PRODUCTS:
+            build_product(p)
     build_engineering_hub()
     for pr in C.PRINCIPALS:
         build_principal(pr)

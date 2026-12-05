@@ -42,7 +42,6 @@ SHARED = [  # (file, name shown in the admin)
     ("assets/globe.js", "Contact page: offices on the globe"),
     ("assets/back-btn.js", "Back button"),
     ("assets/top-btn.js", "Back to top button"),
-    ("assets/hero3d-embed.js", "Scroll hint on the 3D pages"),
 ]
 MEDIA_JS = os.path.join(ROOT, "assets", "cms-media.js")
 SKIP_DIRS = {"admin", "api", "assets", "tools", "data", "supabase", "node_modules", "individual", "masters", "previews"}

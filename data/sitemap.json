@@ -11,105 +11,85 @@
   "d": "2026-12-03",
   "h": "42a6bced880340d8"
  },
- "/commodities/biomass/": {
-  "d": "2026-12-03",
-  "h": "4b522b2ccb288f95"
- },
  "/commodities/biomass/coconut-shell-charcoal/": {
-  "d": "2026-12-03",
-  "h": "c38a4b1575f4f2c9"
+  "d": "2026-12-06",
+  "h": "24d9026252f3266b"
  },
  "/commodities/biomass/wood-chips/": {
-  "d": "2026-12-03",
-  "h": "1ae466fd7a289e52"
- },
- "/commodities/fertilizer-phosphate/": {
-  "d": "2026-12-03",
-  "h": "41551fd974b47879"
+  "d": "2026-12-06",
+  "h": "200e80e3dd609cca"
  },
  "/commodities/fertilizer-phosphate/ammonium-sulphate/": {
-  "d": "2026-12-03",
-  "h": "a88ec4ac8c8ad7bf"
+  "d": "2026-12-06",
+  "h": "923ce80ce270b588"
  },
  "/commodities/fertilizer-phosphate/dap/": {
-  "d": "2026-12-03",
-  "h": "964a178b9f3d00e7"
+  "d": "2026-12-06",
+  "h": "06a03ed8b9d3499f"
  },
  "/commodities/fertilizer-phosphate/map/": {
-  "d": "2026-12-03",
-  "h": "d84d660c066f59db"
+  "d": "2026-12-06",
+  "h": "75993ca245cd7b69"
  },
  "/commodities/fertilizer-phosphate/phosphoric-acid/": {
-  "d": "2026-12-03",
-  "h": "4a991147687fb529"
+  "d": "2026-12-06",
+  "h": "b51214fa5258c18e"
  },
  "/commodities/fertilizer-phosphate/rock-phosphate/": {
-  "d": "2026-12-03",
-  "h": "04f90409c38e8348"
+  "d": "2026-12-06",
+  "h": "6411b67691283189"
  },
  "/commodities/fertilizer-phosphate/sulphur/": {
-  "d": "2026-12-03",
-  "h": "74fcd00d8a74799a"
+  "d": "2026-12-06",
+  "h": "0faca1baff125f67"
  },
  "/commodities/fertilizer-phosphate/sulphuric-acid/": {
-  "d": "2026-12-03",
-  "h": "b675f9386a1d6c71"
+  "d": "2026-12-06",
+  "h": "b4cd168b11513ae4"
  },
  "/commodities/fertilizer-phosphate/urea/": {
-  "d": "2026-12-03",
-  "h": "f400e4b27d6375ec"
- },
- "/commodities/industrial-chemicals/": {
-  "d": "2026-12-03",
-  "h": "1ee25d6498ad0c42"
+  "d": "2026-12-06",
+  "h": "a6bfeb5a67c93816"
  },
  "/commodities/industrial-chemicals/caustic-soda/": {
-  "d": "2026-12-03",
-  "h": "330b1aa386fc8fc9"
+  "d": "2026-12-06",
+  "h": "69a59ab854b1fd50"
  },
  "/commodities/industrial-chemicals/methanol/": {
-  "d": "2026-12-03",
-  "h": "e42d38286ee986cd"
+  "d": "2026-12-06",
+  "h": "635aeefa8b4b62f0"
  },
  "/commodities/industrial-chemicals/soda-ash/": {
-  "d": "2026-12-03",
-  "h": "57df581a8d34af59"
- },
- "/commodities/metallurgical-reductants/": {
-  "d": "2026-12-03",
-  "h": "a03ecb4f37170833"
+  "d": "2026-12-06",
+  "h": "3f6c847971ed9e4d"
  },
  "/commodities/metallurgical-reductants/calcined-pet-coke/": {
-  "d": "2026-12-03",
-  "h": "96669fec3d27fb3f"
+  "d": "2026-12-06",
+  "h": "dcc58d2835da505c"
  },
  "/commodities/metallurgical-reductants/graphite-pet-coke/": {
-  "d": "2026-12-03",
-  "h": "240cc652097ce490"
+  "d": "2026-12-06",
+  "h": "4520d95a2f0287d2"
  },
  "/commodities/metallurgical-reductants/metallurgical-coke/": {
-  "d": "2026-12-03",
-  "h": "518730e48c49133a"
+  "d": "2026-12-06",
+  "h": "575af4703d50cf82"
  },
  "/commodities/metallurgical-reductants/semi-coke/": {
-  "d": "2026-12-03",
-  "h": "b53feacc629e3413"
- },
- "/commodities/petroleum-oilfield/": {
-  "d": "2026-12-03",
-  "h": "a941fad432443544"
+  "d": "2026-12-06",
+  "h": "73d1df229acda623"
  },
  "/commodities/petroleum-oilfield/barite-powder/": {
-  "d": "2026-12-03",
-  "h": "701052bd284f1caa"
+  "d": "2026-12-06",
+  "h": "80a0c78597b8ceea"
  },
  "/commodities/petroleum-oilfield/bentonite/": {
-  "d": "2026-12-03",
-  "h": "79af338cdc08ac68"
+  "d": "2026-12-06",
+  "h": "a4e5c464216ee89c"
  },
  "/commodities/petroleum-oilfield/bitumen/": {
-  "d": "2026-12-03",
-  "h": "80544b20e0e3bc02"
+  "d": "2026-12-06",
+  "h": "2933896b06c99139"
  },
  "/contact/": {
   "d": "2026-12-03",

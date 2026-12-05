@@ -67,7 +67,7 @@
     },
     {
       "source": "/calcium-chloride-prills/",
-      "destination": "/commodities/industrial-chemicals/",
+      "destination": "/commodities/#industrial-chemicals",
       "permanent": true
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "source": "/formic-acid(.*)",
-      "destination": "/commodities/industrial-chemicals/",
+      "destination": "/commodities/#industrial-chemicals",
       "permanent": true
     },
     {
@@ -102,7 +102,7 @@
     },
     {
       "source": "/semi-coke-and-met-coke/",
-      "destination": "/commodities/metallurgical-reductants/",
+      "destination": "/commodities/#metallurgical-reductants",
       "permanent": true
     },
     {
@@ -117,7 +117,7 @@
     },
     {
       "source": "/sodium-(.*)",
-      "destination": "/commodities/industrial-chemicals/",
+      "destination": "/commodities/#industrial-chemicals",
       "permanent": true
     },
     {
@@ -137,7 +137,7 @@
     },
     {
       "source": "/sustainable-aviation-fuel/",
-      "destination": "/commodities/petroleum-oilfield/",
+      "destination": "/commodities/#petroleum-oilfield",
       "permanent": true
     },
     {
@@ -202,12 +202,42 @@
     },
     {
       "source": "/base-oil/",
-      "destination": "/commodities/petroleum-oilfield/base-oil/",
+      "destination": "/commodities/#petroleum-oilfield",
       "permanent": true
     },
     {
       "source": "/mono-ammonium-phosphate/",
       "destination": "/commodities/fertilizer-phosphate/map/",
+      "permanent": true
+    },
+    {
+      "source": "/commodities/fertilizer-phosphate/",
+      "destination": "/commodities/#fertilizer-phosphate",
+      "permanent": true
+    },
+    {
+      "source": "/commodities/metallurgical-reductants/",
+      "destination": "/commodities/#metallurgical-reductants",
+      "permanent": true
+    },
+    {
+      "source": "/commodities/industrial-chemicals/",
+      "destination": "/commodities/#industrial-chemicals",
+      "permanent": true
+    },
+    {
+      "source": "/commodities/petroleum-oilfield/",
+      "destination": "/commodities/#petroleum-oilfield",
+      "permanent": true
+    },
+    {
+      "source": "/commodities/biomass/",
+      "destination": "/commodities/#biomass",
+      "permanent": true
+    },
+    {
+      "source": "/commodities/petroleum-oilfield/base-oil/",
+      "destination": "/commodities/#petroleum-oilfield",
       "permanent": true
     }
   ]
