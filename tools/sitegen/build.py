@@ -1978,7 +1978,7 @@ def build_contact():
 <span id="datasheet"></span><span id="sample"></span><span id="service"></span>
 <p class="form-sent" id="form-sent" hidden role="status"><b>Thank you, your enquiry has been sent.</b> Our team will reply to the email address you gave.</p>
 <p class="form-fail" id="form-fail" hidden role="alert"></p>
-<form class="form" action="/api/enquiry" method="post" novalidate>
+<form class="form" action="/api/enquiry/" method="post" novalidate>
   <input type="text" name="_honey" class="form-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="two">
     <label>Full name *<input type="text" name="name" required autocomplete="name"></label>
