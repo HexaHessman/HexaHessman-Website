@@ -159,6 +159,15 @@ const SupaStore = {
     if (error) throw error;
   },
   async remove(kind, o, scope) { const { error } = await sb.from("cms_edits").delete().match({ kind, o, scope }); if (error) throw error; },
+  // every saved change at once (Clear all changes, 2026-12-10); each is logged as set back, so the activity shows it
+  async clearAll(rows, mark) {
+    const by = this._me && this._me.email;
+    const { error } = await sb.from("cms_edits").delete().gte("id", 0);
+    if (error) throw error;
+    const log = rows.map(e => ({ kind: e.kind, o: e.o, scope: e.scope, page: e.page || null, before: e.t, after: null, by }));
+    for (let i = 0; i < log.length; i += 500) await sb.from("cms_history").insert(log.slice(i, i + 500));
+    if (mark) await sb.from("cms_publishes").insert({ requested_by: by, status: "cleared", edits: 0 });
+  },
   async history(limit = 200) { const { data, error } = await sb.from("cms_history").select("*").order("at", { ascending: false }).limit(limit); if (error) throw error; return data; },
   async addHistory(h) { await sb.from("cms_history").insert(Object.assign({ by: this._me && this._me.email }, h)); },
   async publishes() { const { data } = await sb.from("cms_publishes").select("*").order("created_at", { ascending: false }).limit(30); return data || []; },
@@ -195,6 +204,9 @@ const editFor = (kind, o, url) => EDITS.get(ek(kind, o, url)) || EDITS.get(ek(ki
 const textNow = (k, url) => { const e = editFor("text", F(k).o, url); return e ? e.t : F(k).o; };
 const imgNow = (o, url) => { const e = editFor("image", o, url); return e ? e.t : o; };
 const lastPublish = () => PUBS.find(p => p.status === "done") || null;
+/* "Clear all changes" when nothing had ever been published leaves a "cleared" mark: the activity before it is hidden,
+   so the editor starts fresh with nothing waiting */
+const afterClear = h => { const c = PUBS.find(p => p.status === "cleared"); return c ? h.filter(x => new Date(x.at) > new Date(c.created_at)) : h; };
 const pending = () => {
   const since = lastPublish() ? new Date(lastPublish().created_at).getTime() : 0;
   const seen = new Set();
@@ -1032,12 +1044,13 @@ function viewSearch(q) {
 /* ---------- activity ---------- */
 function viewActivity() {
   const rows = HIST.slice(0, 200);
-  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Activity</h1><p class="muted">Every change, newest first. Undo puts the words back as they were before that change.</p></div></div>
+  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Activity</h1><p class="muted">Every change, newest first. Undo puts the words back as they were before that change.</p></div>${LIVE && ME && ME.role === "owner" && EDITS.size ? `<button class="btn btn--sm" id="clearAllBtn">Clear all changes</button>` : ""}</div>
     <div class="card">${rows.length ? rows.map((h, i) => `<div class="act"><span class="avatar">${esc(initials(h.by))}</span>
       <span class="what">${h.scope === "@fonts" ? esc(fontLine(h)) : isList(h.scope) ? esc(listLine(h)) : h.kind === "image" ? `Photo ${h.after ? "replaced" : "set back to the original"}` : h.after == null ? `Set back to the original: “${esc(h.o.slice(0, 120))}”` : `<s>${esc((h.before || "").slice(0, 120))}</s> → ${esc(h.after.slice(0, 160))}`}</span>
       <button class="btn btn--sm" data-undo="${i}">${ic("undo")}Undo</button>
       <span class="meta">${esc(h.page ? pageName(h.page) : "")}${h.scope !== "*" && h.scope !== "@fonts" ? " only" : ""} · ${esc(h.by || "")} · ${esc(ago(h.at))}</span></div>`).join("") : '<div class="empty">No changes yet.</div>'}</div>`;
   paintIcons(view());
+  const ca = $("#clearAllBtn"); if (ca) ca.onclick = clearAll;
   $$("[data-undo]", view()).forEach(b => b.onclick = async () => {
     const h = rows[+b.dataset.undo];
     if (!await confirmBox("Undo this change?", "The words go back to how they were before it. You can publish afterwards.", "Undo")) return;
@@ -1105,6 +1118,24 @@ async function publish() {
   finally { $("span", b).textContent = "Publish to website"; refreshPub(); }
 }
 
+/* ---------- clear all changes (owner, 2026-12-10) ----------
+   Removes every saved change so the editor matches the website as it is built. If some changes were published before,
+   it publishes straight away so they come off the website too; if none ever were, the website is already as it was. */
+async function clearAll() {
+  const rows = [...EDITS.values()], n = rows.length;
+  if (!n) { toast("There are no saved changes to clear."); return; }
+  const wasLive = !!lastPublish();
+  if (!await confirmBox("Clear all changes?", `All ${n} saved change${n === 1 ? "" : "s"} (words, photos, fonts, team and logos) are removed, and the editor starts again from the website as it is now. ` +
+      (wasLive ? "The website is then published, so any of them that were live come off it in about three minutes." : "None of them was ever published, so the website itself does not change.") + " This cannot be undone.", "Clear all", true)) return;
+  try {
+    await Store.clearAll(rows, !wasLive);
+    EDITS = new Map(); PUBS = await Store.publishes(); HIST = afterClear(await Store.history(500));
+    if (wasLive) { const r = await Store.publish(); PUBS = await Store.publishes(); toast("All changes cleared. " + (r.message || "Publishing.")); }
+    else toast("All changes cleared. The editor now starts fresh.");
+  } catch (e) { toast("Could not clear: " + (e.message || e), "err"); }
+  refreshPub(); route();
+}
+
 /* ---------- start ---------- */
 async function enter() {
   $("#login").hidden = true; $("#app").hidden = false;
@@ -1113,7 +1144,7 @@ async function enter() {
   $("#meAvatar").textContent = initials(ME.name || ME.email);
   $$('#nav a[data-r="team"]').forEach(a => a.hidden = LIVE && ME.role !== "owner");
   paintIcons();
-  try { await Promise.all([loadSeed(), loadEdits(), Store.history(500).then(h => HIST = h), Store.publishes().then(p => PUBS = p)]); }
+  try { await Promise.all([loadSeed(), loadEdits(), Store.history(500).then(h => HIST = h), Store.publishes().then(p => PUBS = p)]); HIST = afterClear(HIST); }
   catch (e) { console.error(e); toast("Could not load: " + (e.message || e), "err"); }
   refreshPub();
   addEventListener("hashchange", route);
@@ -1125,7 +1156,7 @@ function bindChrome() {
   $("#sideToggle").onclick = () => $("#app").classList.toggle("sideopen");
   $("#meMenu").onclick = e => { e.stopPropagation(); popMenu($("#meMenu"), [
     ["Open the website", () => open("/", "_blank")],
-    ...(LIVE ? [["Sign out", async () => { await Store.signOut(); location.reload(); }]] : [["Download the changes file", download], ["Clear all draft changes", async () => { if (await confirmBox("Clear all draft changes?", "Every change kept in this browser is removed. This cannot be undone.", "Clear", true)) { localStorage.removeItem(LKEY); location.reload(); } }]]),
+    ...(LIVE ? [...(ME && ME.role === "owner" ? [["Clear all changes", clearAll]] : []), ["Sign out", async () => { await Store.signOut(); location.reload(); }]] : [["Download the changes file", download], ["Clear all draft changes", async () => { if (await confirmBox("Clear all draft changes?", "Every change kept in this browser is removed. This cannot be undone.", "Clear", true)) { localStorage.removeItem(LKEY); location.reload(); } }]]),
   ]); };
   const q = $("#q");
   const run = debounce(() => { const v = q.value.trim(); if (v.length >= 2) go("#/search?q=" + encodeURIComponent(v)); }, 250);

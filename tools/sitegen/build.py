@@ -1809,6 +1809,10 @@ CONTACT_CSS = """
 .form .form-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }   /* a trap for spam robots, never seen */
 .form-sent { padding: 26px 28px; border-radius: 14px; background: #EEF3EF; color: #0F2A1E; font-size: 16px; line-height: 1.6; }
 .form-sent b { display: block; font-size: 20px; margin-bottom: 4px; }
+.form-fail { padding: 18px 22px; margin-bottom: 18px; border-radius: 14px; background: #FBEDE7; color: #5a2414; font-size: 15px; line-height: 1.6; }
+.form-fail b { display: block; margin-bottom: 2px; }
+.form-fail a { color: inherit; font-weight: 600; text-decoration: underline; }
+.form label[hidden] { display: none; }
 .form label { display: grid; gap: 8px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .form input, .form select, .form textarea { width: 100%; height: 50px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(var(--ink-rgb), .05); color: var(--ink); font: 500 15px/1.4 var(--sans); transition: border-color .2s, background .2s; -webkit-appearance: none; appearance: none; }
 .form select { background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 22px) 22px, calc(100% - 17px) 22px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
@@ -1868,6 +1872,21 @@ CONTACT_JS = """
   if (msg && hints[h] && !msg.value) msg.value = hints[h];
 })();
 (() => {
+  // A product group opens a second list with that group's products; a principal needs none.
+  const grp = document.getElementById('product-group'), row = document.getElementById('product-item-row'), item = document.getElementById('product-item');
+  if (!grp || !row || !item) return;
+  let map = {}; try { map = JSON.parse(grp.dataset.products || '{}'); } catch (e) {}
+  function fill() {
+    const list = map[grp.value];
+    item.innerHTML = '';
+    if (!list || !list.length) { row.hidden = true; item.disabled = true; return; }
+    const opts = [['', 'Select…']].concat(list.map(n => [n, n]), [['Several products / not sure yet', 'Several products / not sure yet']]);
+    opts.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; item.appendChild(o); });
+    item.disabled = false; row.hidden = false;
+  }
+  grp.addEventListener('change', fill); fill();
+})();
+(() => {
   // Company email only: reject free / personal mailbox providers (any country domain, e.g. yahoo.co.id, hotmail.co.uk).
   const form = document.querySelector('form.form'), email = document.getElementById('email'), help = document.getElementById('email-help');
   if (!form || !email) return;
@@ -1888,13 +1907,52 @@ CONTACT_JS = """
   }
   email.addEventListener('blur', check);
   email.addEventListener('input', () => { if (email.classList.contains('invalid')) check(); });
-  form.addEventListener('submit', (e) => {
+  // The form goes to /api/enquiry (the site's own sender, through the HexaHessman mailbox). If it cannot be sent,
+  // the visitor gets an email link with everything they typed, so no enquiry is lost.
+  const sent = document.getElementById('form-sent'), fail = document.getElementById('form-fail');
+  const btn = form.querySelector('[type=submit]'), label = btn ? btn.textContent : '';
+  const INBOX = 'inquiry@hexahessman.com', MAX = 3 * 1024 * 1024;
+  const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
+  function showFail(text, data) {
+    let link = '';
+    if (data) {
+      const lines = ['name', 'company', 'email', 'phone', 'country', 'enquiring', 'product', 'item', 'quantity', 'message'].filter(k => data[k]).map(k => data[k]);
+      link = 'mailto:' + INBOX + '?subject=' + encodeURIComponent('Enquiry from ' + (data.company || data.name || 'the website')) + '&body=' + encodeURIComponent(lines.join('\\n\\n').slice(0, 1800));
+    }
+    fail.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = text; fail.appendChild(b);
+    fail.appendChild(document.createTextNode(' Please email us at '));
+    const a = document.createElement('a'); a.href = link || 'mailto:' + INBOX; a.textContent = INBOX; fail.appendChild(a);
+    fail.appendChild(document.createTextNode(link ? ' (the link opens an email with your enquiry filled in).' : '.'));
+    fail.hidden = false; fail.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
     const ok = check();
-    if (!ok || !form.checkValidity()) { e.preventDefault(); if (!ok) { email.focus(); help.classList.add('error'); } else form.reportValidity(); return; }
-    const btn = form.querySelector('[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    if (!ok || !form.checkValidity()) { if (!ok) { email.focus(); help.classList.add('error'); } else form.reportValidity(); return; }
+    fail.hidden = true;
+    const data = {}; new FormData(form).forEach((v, k) => { if (typeof v === 'string') data[k] = v; });
+    const fileIn = form.querySelector('[type=file]'), file = fileIn && fileIn.files[0];
+    if (file && file.size > MAX) { showFail('The attachment is larger than 3 MB.', null); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    try {
+      if (file) data.attachment = { name: file.name, type: file.type, data: await fileB64(file) };
+      const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      if (r.status === 503) {
+        // the mailbox password is not on Vercel yet: send through FormSubmit as before
+        const fd = new FormData(form);
+        fd.append('_subject', 'New enquiry from the HexaHessman website'); fd.append('_template', 'table'); fd.append('_captcha', 'false');
+        const r2 = await fetch('https://formsubmit.co/ajax/' + INBOX, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
+        const j = await r2.json().catch(() => ({}));
+        if (!r2.ok || String(j.success) !== 'true') throw new Error('formsubmit');
+      } else if (!r.ok) throw new Error(r.status);
+      sent.hidden = false; form.hidden = true; sent.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (err) {
+      showFail('Sorry, your enquiry could not be sent just now.', data);
+    } finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
   });
-  const next = form.querySelector('[name=_next]'); if (next) next.value = location.origin + '/contact/?sent=1#quote';
-  if (/[?&]sent=1/.test(location.search)) { const ok = document.getElementById('form-sent'); if (ok) { ok.hidden = false; form.hidden = true; } }
+  if (/[?&]sent=1/.test(location.search)) { sent.hidden = false; form.hidden = true; }
+  if (/[?&]failed=1/.test(location.search)) showFail('Sorry, your enquiry could not be sent just now.', null);
 })();
 </script>"""
 
@@ -1910,6 +1968,8 @@ def build_contact():
     body.append(f'<section id="globe" class="globe" data-people="{_html.escape(json.dumps(team, ensure_ascii=False), quote=True)}" data-arrange="{_html.escape(json.dumps(C.CONTACT_ARRANGE), quote=True)}"></section>')   # the office globe, under the photo hero
 
     groups_opts = "".join(f'<option>{esc(g["name"])}</option>' for g in C.GROUPS)
+    # picking a product group opens a second list with that group's products (client, 2026-12-08)
+    group_products = {g["name"]: [name for slug, name, _ in g["products"] if slug not in HIDDEN_PRODUCTS] for g in C.GROUPS}
     principal_opts = "".join(f'<option>{esc(p["name"])}</option>' for p in C.PRINCIPALS if p["slug"] not in HIDDEN_PRINCIPALS)
     enq_opts = "".join(f'<option>{esc(o)}</option>' for o in K["enquiring"])
     countries = ["Singapore", "Malaysia", "Thailand", "Indonesia", "Vietnam", "India", "South Korea", "Türkiye", "United Kingdom", "United States", "Other"]
@@ -1917,11 +1977,8 @@ def build_contact():
     form = f"""
 <span id="datasheet"></span><span id="sample"></span><span id="service"></span>
 <p class="form-sent" id="form-sent" hidden role="status"><b>Thank you, your enquiry has been sent.</b> Our team will reply to the email address you gave.</p>
-<form class="form" action="https://formsubmit.co/inquiry@hexahessman.com" method="post" enctype="multipart/form-data" novalidate>
-  <input type="hidden" name="_subject" value="New enquiry from the HexaHessman website">
-  <input type="hidden" name="_template" value="table">
-  <input type="hidden" name="_captcha" value="false">
-  <input type="hidden" name="_next" value="https://hexahessman-website.vercel.app/contact/?sent=1#quote">
+<p class="form-fail" id="form-fail" hidden role="alert"></p>
+<form class="form" action="/api/enquiry" method="post" novalidate>
   <input type="text" name="_honey" class="form-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="two">
     <label>Full name *<input type="text" name="name" required autocomplete="name"></label>
@@ -1934,11 +1991,12 @@ def build_contact():
   <span class="help help-row" id="email-help">Please use your company email. Personal addresses (Gmail, Yahoo, Outlook, etc.) are not accepted.</span>
   <label>Country<select name="country">{country_opts}</select></label>
   <label>I’m enquiring about *<select id="enquiring" name="enquiring" required>{enq_opts}</select></label>
-  <label>Product group / product or principal<select name="product">
+  <label>Product group / product or principal<select name="product" id="product-group" data-products="{_html.escape(json.dumps(group_products, ensure_ascii=False), quote=True)}">
     <option value="">Select…</option>
     <optgroup label="Commodities Supply">{groups_opts}</optgroup>
     <optgroup label="Engineering Solutions">{principal_opts}</optgroup>
   </select></label>
+  <label id="product-item-row" hidden>Product<select name="item" id="product-item"></select></label>
   <label>Quantity, destination port &amp; Incoterm<input type="text" name="quantity"><span class="help">For Commodities Supply enquiries.</span></label>
   <label>Message *<textarea id="message" name="message" required></textarea></label>
   <label>Attachment<input type="file" name="attachment"><span class="help">Specification / tender document (optional).</span></label>
