@@ -1,6 +1,6 @@
 /* Photos and videos changed in the website editor (/admin). Written by tools/cms/cms.py: do not edit by hand. */
 (() => {
-  const M = {"*": {"/assets/products/resources/map-photo.jpg": "/assets/cms/1796963965196-gemini-generated-image-8gm6ts8gm6ts8gm6.jpeg"}};
+  const M = {"*": {"/assets/products/resources/map-photo.jpg": "/assets/cms/1796963965196-gemini-generated-image-8gm6ts8gm6ts8gm6.jpeg", "/assets/products/types/map-granular.jpg": "/assets/cms/1796964224301-gemini-generated-image-yapj5vyapj5vyapj.jpeg"}};
   const here = Object.assign({}, M['*'], M[location.pathname]);
   if (!Object.keys(here).length) return;
   const isVid = u => /\.(mp4|webm|mov|m4v)$/i.test(u.split('?')[0]);
