@@ -12,7 +12,12 @@
   },
   {
    "o": "Technical Seminars for Ferro Silicon Supply Chain for Smelters and Producers: Raw Materials, Reductants and Process Efficiency",
-   "t": "Technical Seminars for Supply Chains, Market Exposure and Process Efficiency. Tailored by commodity, sector or market, and delivered by practitioners.",
+   "t": "Practical insight drawn from direct work with producers, end users, inspectors and financiers across the commodity chain. Tailored by commodity, sector or market, and delivered by practitioners with real cargoes and contracts behind every lesson.",
+   "scope": "*"
+  },
+  {
+   "o": "Offices open across Indonesia, Malaysia and Thailand, putting our people on site at the refineries, plants and terminals we serve.",
+   "t": "Southeast Asia footprint established in Indonesia, Malaysia and Thailand, anchoring our presence across the region's key commodity and energy corridors.",
    "scope": "*"
   }
  ],
@@ -35,6 +40,11 @@
   {
    "o": "/assets/about/tl-2023-seminar.jpg?v=3",
    "t": "/assets/cms/1796987376850-gemini-generated-image-oxigg7oxigg7oxig11.jpeg",
+   "scope": "*"
+  },
+  {
+   "o": "/assets/about/tl-refinery.jpg?v=3",
+   "t": "/assets/cms/1796989216265-gemini-generated-image-nuc6jlnuc6jlnuc6.jpeg",
    "scope": "*"
   }
  ]
