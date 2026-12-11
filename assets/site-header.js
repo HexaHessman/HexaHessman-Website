@@ -5,7 +5,7 @@
   // a group heading opens the main Commodities page at that group (jump), its products open their own pages (client, 2026-11-10)
   const SITE = {
     commodities: {
-      title: 'Commodities Suppl', href: '/commodities/',
+      title: 'Commodities Supply', href: '/commodities/',
       footer: 'Direct-from-source supply across Southeast Asia and beyond.', footerLink: ['View all commodities', '/commodities/'],
       groups: [
         { title: 'Fertilizer & Phosphate Value Chain', href: '/commodities/fertilizer-phosphate/', jump: '/commodities/#fertilizer-phosphate', items: [
@@ -63,7 +63,7 @@
       <a class="logo-link" href="/" aria-label="HexaHessman home">${LOGO}</a>
       <nav class="nav">
         <a href="/"${active('/')}>Home</a>
-        <a href="/commodities/" data-menu="commodities"${active('/commodities/')}>Commodities Suppl<i class="chev"></i></a>
+        <a href="/commodities/" data-menu="commodities"${active('/commodities/')}>Commodities Supply<i class="chev"></i></a>
         <a href="/engineering/" data-menu="engineering"${active('/engineering/')}>Engineering Solutions<i class="chev"></i></a>
         <a href="/about/"${active('/about/')}>About</a>
         <a href="/insights/"${active('/insights/')}>Insights</a>
