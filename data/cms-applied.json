@@ -1,4 +1,7 @@
 {
+ "about/index.html": {
+  "Larbi": "Larbi Neron"
+ },
  "commodities/fertilizer-phosphate/dap/index.html": {
   "img:/assets/products/resources/dap-photo.jpg?v=3": "/assets/cms/1796965418241-gemini-generated-image-3bihuj3bihuj3bih.jpeg"
  },
@@ -8,5 +11,8 @@
  },
  "commodities/petroleum-oilfield/bitumen/index.html": {
   "Its remarkable durability, resistance to wear and water, and capacity to withstand heavy vehicular loads make bitumen indispensable for modern infrastructure and transit networks. As international markets prioritize robust, climate-resilient transport networks and urban development, the consistent and safe global distribution of bitumen, via specially insulated ISO tanks for heated bulk transport and heavy-duty steel drums for versatile site delivery, remains a cornerstone of the global industrial supply chain.": "Reliable global delivery of bitumen—via heated, insulated ISO tanks for bulk orders or heavy-duty steel drums for direct site use—supports growing transport and urban infrastructure projects."
+ },
+ "contact/index.html": {
+  "Larbi": "Larbi Neron"
  }
 }
