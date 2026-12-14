@@ -5,7 +5,8 @@
   "Technical Seminars for Ferro Silicon Supply Chain for Smelters and Producers: Raw Materials, Reductants and Process Efficiency": "Practical insight drawn from direct work with producers, end users, inspectors and financiers across the commodity chain. Tailored by commodity, sector or market, and delivered by practitioners with real cargoes and contracts behind every lesson.",
   "img:/assets/about/tl-2023-seminar.jpg?v=3": "/assets/cms/1796987376850-gemini-generated-image-oxigg7oxigg7oxig11.jpeg",
   "img:/assets/about/tl-refinery.jpg?v=3": "/assets/cms/1797239175169-gemini-generated-image-lb8orulb8orulb8o.jpeg",
-  "img:/assets/about/tl-sulphur-talk.jpg?v=3": "/assets/cms/1796997993858-gemini-generated-image-y7sk2uy7sk2uy7sk.jpeg"
+  "img:/assets/about/tl-sulphur-talk.jpg?v=3": "/assets/cms/1796997993858-gemini-generated-image-y7sk2uy7sk2uy7sk.jpeg",
+  "img:/assets/contact-office.jpg?v=2": "/assets/cms/1797250700052-img-6375.png"
  },
  "assets/commodities-data.json": {
   "Calcined Pet Coke": "Calcined Petroleum Coke"
@@ -51,7 +52,8 @@
  },
  "contact/index.html": {
   "Calcined Pet Coke": "Calcined Petroleum Coke",
-  "Larbi": "Larbi Neron"
+  "Larbi": "Larbi Neron",
+  "img:/assets/contact-office.jpg?v=2": "/assets/cms/1797250700052-img-6375.png"
  },
  "insights/semi-coke-ferroalloy-reductant/index.html": {
   "Calcined Pet Coke": "Calcined Petroleum Coke"
