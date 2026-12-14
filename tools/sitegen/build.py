@@ -10,6 +10,7 @@ import html as _html
 import os
 import re
 import sys
+import time
 
 import content as C
 
@@ -66,7 +67,7 @@ PRODUCT_BY_SLUG = {p["slug"]: p for p in C.PRODUCTS}
 HIDDEN_PRODUCTS = {"base-oil"}
 # principals hidden the same way (client, 2026-11-12: "to hide in the codes"): off the menu (site-header.js), the main
 # Engineering page (logo strip and its section) and the Contact form's list. The principal's own page is still built.
-HIDDEN_PRINCIPALS = {"raythink"}
+HIDDEN_PRINCIPALS = set()   # Raythink was hidden here until its page became Engineering Components (client, 2026-12-14)
 GROUP_BY_SLUG = {g["slug"]: g for g in C.GROUPS}
 PRODUCT_NAME_TO_SLUG = {}
 for g in C.GROUPS:
@@ -497,7 +498,7 @@ html.hx-enter body::after{{content:"";position:fixed;inset:0;z-index:10000;backg
 {body}
 </main>
 <div id="site-footer"></div>
-<script src="/assets/site-header.js?v=1203c" defer></script>
+<script src="/assets/site-header.js?v=1214a" defer></script>
 <script src="/assets/deco-lines.js?v=6" defer></script>
 <script src="/assets/words.js?v=3" defer></script>
 <script src="/assets/site-footer.js?v=1203a" defer></script>
@@ -1128,11 +1129,12 @@ def build_engineering_hub():
     Motion lives in /assets/eng.js; styles in site.css under "engineering hub"."""
     H = C.ENGINEERING_HUB
     PR = {p["slug"]: p for p in C.PRINCIPALS}
-    shown = [x for x in H["principals"] if x[0] not in HIDDEN_PRINCIPALS]   # Raythink is hidden for now
+    shown = [x for x in H["principals"] if x[0] not in HIDDEN_PRINCIPALS]
     names = {slug: name for slug, name, _ in shown}
+    has_logo = lambda slug: bool(PR[slug].get("logo"))   # Engineering Components is our own range, not a principal: no logo, not in the carousel
     # carousel: the four logos repeated so one copy always fills the widest screen; eng.js doesn't need to clone
     one = "".join(f'<li class="mq-cell"><a href="/engineering/{slug}/" tabindex="-1"><img src="/assets/engineering/logo-{slug}.svg?v=3" alt="{esc_attr(names[slug])}" class="mq-logo mq-{slug}"></a></li>'
-                  for slug, _, _ in shown)
+                  for slug, _, _ in shown if has_logo(slug))
     track = f'<ul class="mq-set">{one * 2}</ul><ul class="mq-set" aria-hidden="true">{one * 2}</ul>'
     # hero: the port photo edge to edge, the headline lower left (as Commodities; user, 2026-11-06), then the line drawing
     body = [f'''<section class="arrive eng-arrive com-arrive" aria-label="Engineering Solutions">
@@ -1160,13 +1162,15 @@ def build_engineering_hub():
         pr = PR[slug]
         tags = " · ".join(esc(t) for t in H["principal_tags"].get(slug, []))   # a plain line, not chips (user: no circles)
         cov = f'<p class="ep-cov">{esc(pr["coverage"])}</p>' if pr.get("coverage") else ""
+        logo = f'<img class="ep-logo mq-{slug}" src="/assets/engineering/logo-{slug}.svg?v=3" alt="{esc_attr(name)}" data-reveal="fade">' if has_logo(slug) else ""
+        tagline = f'<p class="ep-tags" data-reveal="fade">{tags}</p>' if tags else ""
         stops.append(f'''<article class="ep {'right' if i % 2 else 'left'}" id="{slug}">
   <a class="ep-photo cs-photo" href="/engineering/{slug}/" data-reveal="photo" tabindex="-1" aria-hidden="true"><img src="/assets/engineering/{slug}.jpg?v=2" alt="" loading="lazy" decoding="async" width="1200" height="900"><svg class="ep-run" aria-hidden="true"><rect pathLength="100"/></svg></a>
   <div class="ep-copy">
-    <img class="ep-logo mq-{slug}" src="/assets/engineering/logo-{slug}.svg?v=3" alt="{esc_attr(name)}" data-reveal="fade">
+    {logo}
     <h2 class="ep-short" data-reveal="fade">{esc(short)}</h2>
     <p class="ep-brief" data-reveal="fade">{esc(pr["hero"][0])}</p>
-    <p class="ep-tags" data-reveal="fade">{tags}</p>
+    {tagline}
     <div class="ep-foot" data-reveal="fade">{cov}<a class="pill solid" href="/engineering/{slug}/" aria-label="Read more about {esc_attr(name)}">Read more</a></div>
   </div>
 </article>''')
@@ -2060,14 +2064,18 @@ def build_404():
 import insights as INS
 
 INSIGHTS_CSS = """
-/* Insights (client's blog posts, 2026-12-03): the heading on the site's green, then a white reading page like the product
-   pages: Montserrat words, League Spartan headings, Barlow charts with a dark green header row */
-.ins-hero { padding: 170px 0 clamp(34px, 4.6vw, 60px); }
+/* Insights (client's blog posts, 2026-12-03): a white reading page like the product pages: Montserrat words, League Spartan
+   headings, Barlow charts with a dark green header row. Colours (client, 2026-12-14): the list page has a green heading, a
+   white list and the black closing band; a post is white from the top, heading included. */
+.ins-hero { padding: 170px 0 clamp(20px, 2.6vw, 34px); background: #fff; color: #0C1410;
+  --ink: #0C1410; --ink-soft: #3A443F; --ink-rgb: 12,20,16; --muted: #5F6964; --line: rgba(12,20,16,.14); }
+.ins-hero h1 { color: #000; }
+.ins-hero .eyebrow, .ins-hero .eyebrow a { color: #14553A; }
 .ins-hero .eyebrow a { text-decoration: none; }
 .ins-hero .eyebrow a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ins-hero h1 { max-width: 24ch; margin-top: 14px; font-size: clamp(30px, 3.6vw, 54px); line-height: .96; }
-.ins-dek { margin-top: 20px; max-width: 64ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; color: var(--ink-soft); }
-.ins-date { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.ins-dek { margin-top: 20px; max-width: 64ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; color: #3A443F; }
+.ins-date { margin-top: 18px; font-size: 14px; color: #5F6964; }
 .ins { --ins-green: #142B21; --ins-soft: #5F6964; background: #fff; color: #0C1410; }
 .ins-w { width: min(1280px, calc(100% - 2 * var(--gutter))); margin: 0 auto; padding: clamp(26px, 3.6vw, 52px) 0 clamp(48px, 6vw, 88px);
   display: grid; grid-template-columns: minmax(0, 820px) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 88px); align-items: start; }
@@ -2115,7 +2123,11 @@ INSIGHTS_CSS = """
 .ins-card.first { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 3.6vw, 60px); align-items: center; }
 .ins-card.first h2 { margin-top: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(24px, 2.5vw, 38px); letter-spacing: -.03em; line-height: 1; }
 .ins-card.first p { font-size: clamp(15px, 1.15vw, 17px); }
-#posts { padding-top: clamp(18px, 2.6vw, 36px); }
+#posts { padding: clamp(40px, 5vw, 76px) 0 clamp(56px, 7vw, 104px); background: #fff; color: #0C1410; border-top: 0;
+  --ink: #0C1410; --ink-soft: #3A443F; --ink-rgb: 12,20,16; --muted: #5F6964; --line: rgba(12,20,16,.14); --accent: #14553A; --paper-3: #EEF0EE; }
+#posts .ins-card h2 { color: #000; }
+#posts .ins-card .more { color: #14553A; }
+.ins-none { max-width: 60ch; font-size: 17px; color: #3A443F; }
 @media (max-width: 900px) { .ins-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .ins-list { grid-template-columns: minmax(0, 1fr); } .ins-card.first { grid-template-columns: minmax(0, 1fr); gap: 0; } .ins-card.first h2 { margin-top: 18px; } }
 """
@@ -2128,7 +2140,9 @@ def ins_inline(t):
     out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
 
     def link(m):
-        href = m.group(2)
+        href = m.group(2).replace('"', "%22")
+        if not re.match(r"(https?://|/|#|mailto:|tel:)", href):   # a post written in the website editor: ordinary addresses only
+            return m.group(1)
         ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
         return f'<a href="{href}"{ext}>{m.group(1)}</a>'
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, out)
@@ -2156,7 +2170,9 @@ def ins_img(file, alt, sizes, first=False):
 def ins_fig(file, alt, cap, credit, first=False):
     img, w, h = ins_img(file, alt, "(max-width: 1020px) 100vw, 820px", first)
     ar = f' style="--ar:{w} / {h}"' if w / h > 16 / 9 else ""   # shown 16:9 as in the client's document; a wider picture keeps its own shape
-    return f'<figure class="ins-fig{" top" if first else ""}"{ar}>{img}<figcaption>{_html.escape(cap, quote=False)} <em>{_html.escape(credit, quote=False)}</em></figcaption></figure>'
+    credit = f' <em>{_html.escape(credit, quote=False)}</em>' if credit else ""
+    figcap = f'<figcaption>{_html.escape(cap, quote=False)}{credit}</figcaption>' if cap or credit else ""   # a photo added in the editor may have no caption
+    return f'<figure class="ins-fig{" top" if first else ""}"{ar}>{img}{figcap}</figure>'
 
 
 def ins_table(heads, rows):
@@ -2172,9 +2188,87 @@ def ins_url(slug):
     return f"/insights/{slug}/"
 
 
+def ins_photo(src):
+    """a photo uploaded for a post in the website editor, kept beside the other post photos as a JPG no wider than 1600px
+    with an 800px copy for phones. Returns its file name, or None when the picture cannot be read."""
+    try:
+        import hashlib
+        from PIL import Image as _Im, ImageOps as _Ops
+        f = cms_file(src)
+        if f is None:
+            return None
+        name = "post-" + hashlib.sha1(str(src).encode()).hexdigest()[:10]
+        big = os.path.join(ROOT, INS.IMG.lstrip("/"), name + ".jpg")
+        if not os.path.exists(big) or not os.path.exists(big[:-4] + "-m.jpg"):
+            im = _Ops.exif_transpose(_Im.open(f))
+            if im.mode in ("RGBA", "LA", "P"):   # a see-through picture sits on white
+                im = im.convert("RGBA"); bg = _Im.new("RGB", im.size, "#fff"); bg.paste(im, mask=im.getchannel("A")); im = bg
+            im = im.convert("RGB")
+            for path, width in ((big, 1600), (big[:-4] + "-m.jpg", 800)):
+                c = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), _Im.LANCZOS)
+                c.save(path, "JPEG", quality=84, optimize=True, progressive=True)
+        return name + ".jpg"
+    except Exception as e:
+        print("cms: a post photo could not be used:", e)
+        return None
+
+
+def ins_posts():
+    """the posts to build: the site's own (insights.py) without the ones an editor took off, then the posts written in the
+    website editor (data/cms.json, scope "@insights": o "add:<address>" with the post as JSON in t, o "remove:<address>").
+    An editor's post: title, dek (summary), date, photo (+ alt, cap), draft, body [{k: h2 | p | ul | ol | img, t, photo, cap}]."""
+    L = cms_list_edits().get("@insights", [])
+    gone = {e["o"][7:] for e in L if e["o"].startswith("remove:")}
+    posts = [P for P in INS.POSTS if P["slug"] not in gone]
+    taken = {P["slug"] for P in INS.POSTS}
+    words = lambda v: re.sub(r"[ \t]+", " ", str(v or "")).strip()
+    for e in L:
+        if not e["o"].startswith("add:"):
+            continue
+        try:
+            v = json.loads(e["t"])
+        except Exception:
+            continue
+        slug = re.sub(r"[^a-z0-9-]", "", e["o"][4:].lower()).strip("-")
+        title, dek = words(v.get("title")), words(v.get("dek"))
+        if not slug or slug in taken or slug in gone or v.get("draft") or not title:
+            continue
+        hero = ins_photo(v.get("photo"))
+        if not hero:
+            print("cms: the post", slug, "has no usable cover photo, so it is left out")
+            continue
+        date = v.get("date") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v.get("date") or "")) else time.strftime("%Y-%m-%d")
+        body = []
+        for b in v.get("body") or []:
+            k, t = b.get("k"), str(b.get("t") or "")
+            if k == "h2" and words(t):
+                body.append(("h2", words(t)))
+            elif k == "p":   # an empty line starts a new paragraph
+                body += [("p", words(x)) for x in re.split(r"\n\s*\n", t) if words(x)]
+            elif k in ("ul", "ol"):   # one point per line
+                items = [words(re.sub(r"^\s*(?:[-*\u2022\u2013]|\d+[.)])\s+", "", x)) for x in t.split("\n")]
+                if any(items):
+                    body.append((k, [x for x in items if x]))
+            elif k == "img":
+                f = ins_photo(b.get("photo"))
+                if f:
+                    body.append(("fig", f, words(b.get("cap")) or title, words(b.get("cap")), ""))
+        taken.add(slug)
+        posts.append({"slug": slug, "title": title + " | HexaHessman", "keyword": "", "desc": meta_desc(dek or title), "h1": title, "dek": dek,
+                      "date": date, "hero": (hero, words(v.get("alt")) or title, words(v.get("cap")), ""), "products": [],
+                      "body": body, "related": [], "sources": [], "editor": True})
+    return posts
+
+
 def build_insights():
-    posts = INS.POSTS
+    posts = ins_posts()
     by_slug = {p["slug"]: p for p in posts}
+    # a post that was taken off or renamed leaves no page behind (only folders inside /insights/ that hold a built page)
+    import shutil
+    ins_dir = os.path.join(ROOT, "insights")
+    for d in (os.listdir(ins_dir) if os.path.isdir(ins_dir) else []):
+        if d not in by_slug and os.path.isfile(os.path.join(ins_dir, d, "index.html")):
+            shutil.rmtree(os.path.join(ins_dir, d))
     blog_id = SITE + "/insights/#blog"
     stamp = lambda d: d + "T08:00:00+08:00"
     e = lambda t: _html.escape(t, quote=False)
@@ -2202,12 +2296,14 @@ def build_insights():
                 main.append(ins_fig(*b[1:]))
         rel = " · ".join(f'<a href="{ins_url(s)}">{e(t)}</a>' for t, s in P["related"] if s in by_slug)
         src = " · ".join(f'<a href="{u}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in P["sources"])
-        main.append(f'<div class="ins-end"><p><strong>Related reading:</strong> {rel}</p><p><strong>Sources:</strong> {src}</p></div>')
-        aside = '<aside class="ins-toc" aria-label="On this page"><p>On this page</p>' + "".join(f'<a href="#{i}">{e(t)}</a>' for i, t in toc) + "</aside>"
+        end = (f"<p><strong>Related reading:</strong> {rel}</p>" if rel else "") + (f"<p><strong>Sources:</strong> {src}</p>" if src else "")
+        if end:
+            main.append(f'<div class="ins-end">{end}</div>')
+        aside = ('<aside class="ins-toc" aria-label="On this page"><p>On this page</p>' + "".join(f'<a href="#{i}">{e(t)}</a>' for i, t in toc) + "</aside>") if toc else ""
         body = ['<article>\n<header class="ins-hero"><div class="wrap">\n'
                 '  <p class="eyebrow"><a href="/insights/">Insights</a></p>\n'
                 f'  <h1>{e(P["h1"])}</h1>\n'
-                f'  <p class="ins-dek">{e(P["dek"])}</p>\n'
+                + (f'  <p class="ins-dek">{e(P["dek"])}</p>\n' if P["dek"] else "") +
                 f'  <p class="ins-date"><time datetime="{P["date"]}">{ins_date(P["date"])}</time></p>\n'
                 '</div></header>\n<div class="ins"><div class="ins-w"><div class="ins-main">\n'
                 + "\n".join(main) + f"\n</div>\n{aside}</div></div>\n</article>"]
@@ -2220,7 +2316,7 @@ def build_insights():
         article = {"@type": "BlogPosting", "@id": SITE + url + "#article", "mainEntityOfPage": SITE + url, "url": SITE + url,
                    "headline": P["h1"], "description": P["desc"], "image": [SITE + INS.IMG + hero_file],
                    "datePublished": when, "dateModified": changed,
-                   "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "keywords": P["keyword"], "inLanguage": "en",
+                   "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, **({"keywords": P["keyword"]} if P["keyword"] else {}), "inLanguage": "en",
                    "isPartOf": {"@type": "Blog", "@id": blog_id, "name": "HexaHessman Insights", "url": SITE + "/insights/"}}
         write(f"{url}index.html", page(P["h1"], P["desc"], "\n".join(body), extra_head=INSIGHTS_CSS, full_title=P["title"],
                                         body_scripts=back_btn("/insights/")),
@@ -2234,17 +2330,17 @@ def build_insights():
         sizes = "(max-width: 620px) 100vw, (max-width: 900px) 50vw, " + ("60vw" if i == 0 else "33vw")
         img, _, _ = ins_img(P["hero"][0], P["hero"][1], sizes, first=i == 0)
         cards.append(f'<a class="ins-card{" first" if i == 0 else ""}" href="{ins_url(P["slug"])}">{img}<div><h2>{e(P["h1"])}</h2>'
-                     f'<p>{e(P["dek"])}</p><span class="more">Read article →</span></div></a>')
+                     + (f'<p>{e(P["dek"])}</p>' if P["dek"] else "") + '<span class="more">Read article →</span></div></a>')
     lead = "Market notes and buyer’s guides from our Commodity Supply desk."
     body = [f'<section class="hero plain"><div class="wrap"><h1>Insights</h1><p class="lead">{lead}</p></div></section>',
-            section(f'<div class="ins-list">{"".join(cards)}</div>', id_="posts", cls="section flush"),
+            section(f'<div class="ins-list">{"".join(cards)}</div>' if cards else '<p class="ins-none">New articles are on the way.</p>', id_="posts", cls="section flush"),
             cta(C.ENQUIRY["h2"], C.ENQUIRY["p"], "commodities")]
     blog = {"@type": "Blog", "@id": blog_id, "name": "HexaHessman Insights", "url": SITE + "/insights/", "publisher": {"@id": ORG_ID}, "inLanguage": "en",
             "blogPost": [{"@type": "BlogPosting", "headline": P["h1"], "url": SITE + ins_url(P["slug"]), "datePublished": stamp(P["date"]),
                           "image": SITE + INS.IMG + P["hero"][0]} for P in order]}
     write("/insights/index.html", page("Insights", "Market notes and buyer’s guides from the HexaHessman Commodity Supply desk: sulphur, phosphate fertilizers, urea, semi-coke and bitumen.",
                                        "\n".join(body), extra_head=INSIGHTS_CSS, full_title="Insights: Commodity Market Notes and Buyer’s Guides · HexaHessman"),
-          seo={"image": INS.IMG + order[0]["hero"][0], "ld": [blog, ORG], "crumbs": [("Home", "/"), ("Insights", "/insights/")]})
+          seo={**({"image": INS.IMG + order[0]["hero"][0]} if order else {}), "ld": [blog, ORG], "crumbs": [("Home", "/"), ("Insights", "/insights/")]})
 
 
 TEAM_CUT = {}   # person -> their cut-out photo, when the website editor gave them a new one
@@ -2265,7 +2361,7 @@ def cms_list_edits():
         return {}
     out = {}
     for e in d.get("edits") or []:
-        if e.get("scope") in ("@team", "@partners") and isinstance(e.get("o"), str):
+        if e.get("scope") in ("@team", "@partners", "@insights") and isinstance(e.get("o"), str):
             out.setdefault(e["scope"], []).append(e)
     return out
 

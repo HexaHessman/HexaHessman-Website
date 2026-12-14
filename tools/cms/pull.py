@@ -67,6 +67,17 @@ for r in rows:
             t = json.dumps(v, ensure_ascii=False)
         except Exception as e:
             print("could not read", r["o"], e)
+    if r["scope"] == "@insights" and str(r["o"]).startswith("add:"):   # a post written in the editor: its cover and the photos in its text
+        try:
+            v = json.loads(t)
+            if v.get("photo"):
+                v["photo"] = local(v["photo"])
+            for b in v.get("body") or []:
+                if isinstance(b, dict) and b.get("photo"):
+                    b["photo"] = local(b["photo"])
+            t = json.dumps(v, ensure_ascii=False)
+        except Exception as e:
+            print("could not read", r["o"], e)
     edits.append({"o": r["o"], "t": t, "scope": r["scope"] or "*"})
 images = [{"o": r["o"], "t": local(r["t"]), "scope": r["scope"] or "*"} for r in rows if r["kind"] == "image"]
 

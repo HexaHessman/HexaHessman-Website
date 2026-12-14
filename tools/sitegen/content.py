@@ -639,7 +639,7 @@ ENGINEERING_HUB = {
         ("shibata", "ShibataFenderTeam", "Cone, element, cylindrical, pneumatic, foam and roller fender systems."),
         ("manntek", "MannTek", "Dry cryogenic couplings, breakaway couplings and emergency release systems for LNG, ammonia, methanol and hydrogen."),
         ("straatman", "Straatman", "Quick release mooring hooks, ship-to-shore links, smart bollards and berthing aid systems."),
-        ("raythink", "Raythink", "AR, optical and AI-driven gas-leak detection and real-time hazard monitoring."),
+        ("components", "Engineering Components", "Engineering Components"),   # not a principal: no logo, so the hub shows its name (client, 2026-12-14)
     ],
     "territories": "Territories: MannTek in Singapore, Malaysia, Indonesia, Vietnam and Thailand · Straatman in Indonesia and Thailand",
     # the word-by-word statement between the logo carousel and the principals
@@ -649,7 +649,6 @@ ENGINEERING_HUB = {
         "shibata": ["SPC cone fenders", "Element fenders", "Cylindrical fenders", "Pneumatic fenders", "Foam fenders"],
         "manntek": ["Dry cryogenic couplings", "Breakaway couplings", "Powered emergency release (PERC)", "Vessel separation device"],
         "straatman": ["Quick release mooring hooks", "Ship-to-shore link", "Smart bollard", "Berthing aid system"],
-        "raythink": ["Optical gas imaging", "Explosion-proof gas imaging PTZ", "Handheld thermal cameras", "Online thermal monitoring"],
     },
     # company profile PDF p.17 "Engineering Components"
     "components_list": [
@@ -802,11 +801,30 @@ PRINCIPALS = [
         "cta_buttons": ["Contact the Engineering team"],
     },
     {
-        "slug": "raythink", "name": "Raythink", "h1": "Raythink", "eyebrow": "Principal · Gas detection & hazard monitoring",
-        "logo": "/assets/engineering/logo-raythink.svg?v=3", "hero_img": "/assets/engineering/raythink-hero.jpg",   # a thermal image of a gas leak at a tank: a photo hero like MannTek (user, 2026-11-06)
-        "hero": ["Raythink provides advanced visualisation and monitoring solutions for critical industries, including oil & gas and marine. Building on core expertise in augmented reality (AR), optical systems and AI-driven perception, Raythink supports gas-leak detection and real-time hazard monitoring."],
+        # Engineering Components (client, 2026-12-14): takes the place of the Raythink page. Headings and bullets are the client's sheet, word for word;
+        # one photo per group (generated from the pictures on that sheet), words one side and the photo the other, like Shibata.
+        "slug": "components", "name": "Engineering Components", "h1": "Engineering Components", "eyebrow": "Engineering Solutions",
+        "hero_img": "/assets/engineering/components/hero.jpg",
+        "hero": ["Valves, gaskets, seals, fire and gas detection systems, static and automatic filters, couplings and pumping systems."],
         "sections": [
-            {"title": "Applications", "items": ["Gas-leak detection at terminals, refineries and FSRUs", "Real-time hazard monitoring"]},
+            {"title": "Valves", "media": {"image": "/assets/engineering/components/valves.jpg"}, "side": "left",
+             "items": ["Ball, gate, globe, check, and control valves", "Pressure safety valves (PSVs) and relief valves", "Actuated valves (electric/pneumatic/hydraulic)"]},
+            {"title": "Gaskets", "media": {"image": "/assets/engineering/components/gaskets.jpg"}, "side": "right",
+             "items": ["Spiral wound gaskets (SWG)", "Ring-type joint (RTJ) gaskets", "Kammprofile gaskets", "Jacketed gaskets", "Corrugated metal gaskets"]},
+            {"title": "Seals", "media": {"image": "/assets/engineering/components/seals.jpg"}, "side": "left",
+             "items": ["O-rings", "Packing seals", "Mechanical seals", "Lip seals / oil seals", "Diaphragm seals", "Bellows seals", "Labyrinth seals", "V-rings and U-cups", "Stuffing box packing"]},
+            {"title": "Fire and Gas Detection Systems", "media": {"image": "/assets/engineering/components/detection.jpg"}, "side": "right",
+             "items": ["Multi-gas instruments", "Ultrasonic gas detector", "Optical area monitoring systems", "Multi-flame detectors"]},
+            {"title": "Gaskets (Advanced / Specialty)", "media": {"image": "/assets/engineering/components/gaskets-specialty.jpg"}, "side": "left",
+             "items": ["Non-asbestos gaskets", "Graphite gaskets", "PTFE (Teflon) gaskets", "Rubber gaskets (NBR, EPDM, Viton)", "Envelope gaskets", "Insulating gasket kits", "Manway and handhole gaskets"]},
+            {"title": "Seals (Advanced / Specialty)", "media": {"image": "/assets/engineering/components/seals-specialty.jpg"}, "side": "right",
+             "items": ["Tension seals (tank roof seals)", "Thermoplastic seals (PEEK, PFA, Kalrez)"]},
+            {"title": "Static & Automatic Filters", "media": {"image": "/assets/engineering/components/filters.jpg"}, "side": "left",
+             "items": ["Micronic self-cleaning filters", "Skid-mounted filtering systems", "Self-cleaning lamellar filters"]},
+            {"title": "Coupling Supply", "media": {"image": "/assets/engineering/components/couplings.jpg"}, "side": "right",
+             "items": ["Dry break couplings", "Dry cryogenic couplings", "Dry disconnect couplings", "Safety breakaway couplings"]},
+            {"title": "Pumping Systems", "media": {"image": "/assets/engineering/components/pumps.jpg"}, "side": "left",
+             "items": ["Submerged fuel pump", "Offshore pumping systems", "Retractable submerged pumps", "Cryogenic pumps", "Reciprocating pumps"]},
         ],
         "cta_buttons": ["Contact the Engineering team"],
     },

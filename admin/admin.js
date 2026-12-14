@@ -95,7 +95,7 @@ const loadSeed = async () => {
   IMGUSE = {};
   for (const p of SEED.pages) for (const im of p.images) (IMGUSE[im.o] = IMGUSE[im.o] || { o: im.o, t: im.t, kind: im.kind, pages: [] }).pages.push(p.url);
 };
-const pageName = url => url === "@fonts" ? "Fonts" : url === "@team" ? "Management team" : url === "@partners" ? "Partner logos" : (BYURL[url] && BYURL[url].title) || url;
+const pageName = url => url === "@fonts" ? "Fonts" : url === "@team" ? "Management team" : url === "@partners" ? "Partner logos" : url === "@insights" ? "Insights posts" : (BYURL[url] && BYURL[url].title) || url;
 const whereText = (k, url) => {
   const w = (F(k).where || []).filter(u => u !== url);
   if (!w.length) return "";
@@ -287,7 +287,7 @@ const route = () => {
   const h = location.hash.replace(/^#/, "") || "/";
   const [path, qs] = h.split("?");
   const q = new URLSearchParams(qs || "");
-  $$("#nav a").forEach(a => a.classList.toggle("on", ("/" + a.dataset.r) === path || (a.dataset.r === "dashboard" && path === "/") || (a.dataset.r === "pages" && path === "/page") || (a.dataset.r === "shared" && path === "/page" && (q.get("u") || "").startsWith("@"))));
+  $$("#nav a").forEach(a => a.classList.toggle("on", ("/" + a.dataset.r) === path || (a.dataset.r === "insights" && path === "/post") || (a.dataset.r === "dashboard" && path === "/") || (a.dataset.r === "pages" && path === "/page") || (a.dataset.r === "shared" && path === "/page" && (q.get("u") || "").startsWith("@"))));
   if (path === "/page" && (q.get("u") || "").startsWith("@")) $('#nav a[data-r="pages"]').classList.remove("on");
   $("#app").classList.remove("sideopen");
   window.scrollTo(0, 0);
@@ -301,6 +301,8 @@ const route = () => {
   if (path === "/team") return viewTeam();
   if (path === "/people") return viewPeople();
   if (path === "/logos") return viewLogos();
+  if (path === "/insights") return viewInsights();
+  if (path === "/post") return viewPost(q.get("id"));
   if (path === "/search") return viewSearch(q.get("q") || "");
   return viewDashboard();
 };
@@ -363,7 +365,7 @@ async function viewDashboard() {
           <div class="bars-x">${days.map((d, i) => `<span>${i % 2 ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>`).join("")}</div>
         </div></div>
       <div class="card"><div class="card__head"><h2>Recent activity</h2><a class="iconbtn" href="#/activity" aria-label="Activity">${ic("arrow")}</a></div>
-        <div class="res">${HIST.slice(0, 5).map(h => `<a href="${h.scope === "@fonts" ? "#/fonts" : h.scope === "@team" ? "#/people" : h.scope === "@partners" ? "#/logos" : h.page ? "#/page?u=" + encodeURIComponent(h.page) : "#/activity"}"><span class="txt">${h.scope === "@fonts" ? esc(fontLine(h)) : isList(h.scope) ? esc(listLine(h)) : h.kind === "image" ? "Photo replaced" : esc((h.after ?? h.o).slice(0, 70))}</span><span class="meta">${esc(h.page ? pageName(h.page) : "")} · ${esc(ago(h.at))}${h.after == null ? " · undone" : ""}</span></a>`).join("") || '<div class="empty">No changes yet. Pick a page and click any words to change them.</div>'}</div></div>
+        <div class="res">${HIST.slice(0, 5).map(h => `<a href="${h.scope === "@fonts" ? "#/fonts" : h.scope === "@team" ? "#/people" : h.scope === "@partners" ? "#/logos" : h.scope === "@insights" ? "#/insights" : h.page ? "#/page?u=" + encodeURIComponent(h.page) : "#/activity"}"><span class="txt">${h.scope === "@fonts" ? esc(fontLine(h)) : isList(h.scope) ? esc(listLine(h)) : h.kind === "image" ? "Photo replaced" : esc((h.after ?? h.o).slice(0, 70))}</span><span class="meta">${esc(h.page ? pageName(h.page) : "")} · ${esc(ago(h.at))}${h.after == null ? " · undone" : ""}</span></a>`).join("") || '<div class="empty">No changes yet. Pick a page and click any words to change them.</div>'}</div></div>
     </div>
     <div class="card"><div class="card__head"><h2>${ic("file")} All pages</h2></div>
       <div class="card__body">${pagesTable(SEED.pages)}</div></div>`;
@@ -770,11 +772,12 @@ function viewFonts() {
 /* ---------- people and partner logos: lists the editors can add to and take from (client, 2026-12-03) ----------
    Saved like a word change with scope "@team" or "@partners": o "add:<id>" with the details as JSON in t, or
    o "remove:<id>" with t "1". tools/sitegen/build.py (apply_cms_lists) puts them into the pages on publish. */
-const isList = sc => sc === "@team" || sc === "@partners";
+const isList = sc => sc === "@team" || sc === "@partners" || sc === "@insights";
+const listBase = sc => sc === "@team" ? LISTS().team : sc === "@insights" ? (LISTS().posts || []) : LISTS().partners;
 const LISTS = () => SEED.lists || { team: [], offices: [], entities: [], partners: [], live: [] };
 const parseJ = t => { try { return JSON.parse(t); } catch (e) { return null; } };
 function listWith(sc, edits) {
-  const base = sc === "@team" ? LISTS().team : LISTS().partners;
+  const base = listBase(sc);
   const gone = new Set(edits.filter(e => e.o.startsWith("remove:")).map(e => e.o.slice(7)));
   const out = base.filter(x => !gone.has(x.id)).map(x => Object.assign({ base: true }, x));
   for (const e of edits) if (e.o.startsWith("add:") && !gone.has(e.o.slice(4))) { const v = parseJ(e.t); if (v) out.push(Object.assign({ id: e.o.slice(4), added: true }, v)); }
@@ -784,10 +787,11 @@ const listNow = sc => listWith(sc, [...EDITS.values()].filter(e => e.scope === s
 const listLive = sc => listWith(sc, (LISTS().live || []).filter(e => e.scope === sc));
 function listLine(h) {
   if (h.o === TEAM_O) return "Management team: " + teamLine(h.before, h.after);
-  const what = h.scope === "@team" ? "person" : "logo";
-  if (h.o.startsWith("add:")) { const v = parseJ(h.after ?? h.before) || {}; return h.after != null ? `Add ${what}: ${v.name || ""}` : `Cancelled adding ${v.name || "a " + what}`; }
-  const id = h.o.slice(7), x = (h.scope === "@team" ? LISTS().team : LISTS().partners).find(y => y.id === id) || {};
-  return h.after != null ? `Take off ${what}: ${x.name || id}` : `Kept ${what}: ${x.name || id}`;
+  const what = h.scope === "@team" ? "person" : h.scope === "@insights" ? "post" : "logo";
+  if (h.o.startsWith("add:")) { const v = parseJ(h.after ?? h.before) || {}, n = v.name || v.title || "";
+    return h.after == null ? `${what === "post" ? "Deleted" : "Cancelled adding"} ${n || "a " + what}` : h.before != null ? `Edited ${what}: ${n}` : `Add ${what}: ${n}`; }
+  const id = h.o.slice(7), x = listBase(h.scope).find(y => y.id === id) || {};
+  return h.after != null ? `Take off ${what}: ${x.name || x.title || id}` : `Kept ${what}: ${x.name || x.title || id}`;
 }
 async function setList(sc, o, t) {
   const key = ek("text", o, sc), before = EDITS.has(key) ? EDITS.get(key).t : null;
@@ -1024,6 +1028,179 @@ function viewLogos() {
       catch (e) { toast(e.message || "Upload failed.", "err"); b.disabled = false; b.textContent = "Add"; }
     };
   });
+}
+
+/* ---------- Insights posts (client, 2026-12-14): the editors write the blog themselves ----------
+   Saved in scope "@insights" like the people and logos: o "add:<web address>" with the post as JSON in t
+   ({ title, dek, date, photo, alt, cap, draft, body: [{ k: "h2" | "p" | "ul" | "ol" | "img", t, photo, cap }] }), or
+   o "remove:<web address>" for one of the site's own posts. tools/sitegen/build.py (ins_posts) builds the pages on publish. */
+const POSTS = "@insights";
+const postDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${+m[3]} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+m[2] - 1]} ${m[1]}` : ""; };
+const postLiveT = id => { const e = (LISTS().live || []).find(x => x.scope === POSTS && x.o === "add:" + id); return e ? e.t : null; };
+const postSlug = title => String(title).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-$/, "") || "post";
+function postFreeSlug(title) {
+  const used = new Set([...(LISTS().posts || []).map(x => x.id), ...listNow(POSTS).map(x => x.id), ...listLive(POSTS).map(x => x.id)]);
+  const base = postSlug(title); let s = base, n = 2;
+  while (used.has(s)) s = base + "-" + n++;
+  return s;
+}
+/* the words of a post as the website shows them: **bold** and [linked words](address) */
+const postInline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, w, u) => /^(https?:\/\/|\/|#|mailto:|tel:)/.test(u) ? `<a href="${u}" target="_blank" rel="noopener">${w}</a>` : w);
+const postLines = t => String(t || "").split("\n").map(x => norm(x.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, ""))).filter(Boolean);
+/* a phone photo is far bigger than a web page needs: 2400px on its long side is plenty, and it uploads in a moment */
+async function postShrink(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await new Promise((ok, no) => { img.onload = ok; img.onerror = no; });
+    const s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+    if (s === 1 && file.size < 1.4e6) return file;
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.86));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
+}
+
+function viewInsights() {
+  const mine = id => EDITS.get(ek("text", "add:" + id, POSTS));
+  const card = (x, badge, gone) => {
+    const waiting = x.added && !gone && postLiveT(x.id) != null && mine(x.id) && mine(x.id).t !== postLiveT(x.id);
+    const b = x.draft && !gone ? '<span class="badge badge--draft">Draft</span>' : waiting ? '<span class="badge">Changes not published</span>' : badge;
+    const pic = x.base ? imgNow(x.photo, "/insights/") : x.photo;
+    return `<div class="pcard pcard--post${gone ? " gone" : ""}"><div class="pcard__img pcard__img--post" style="${pic ? bgUrl(pic) : ""}">${b}</div>
+    <b>${esc(x.title || "Untitled post")}</b><span class="muted small">${esc(postDate(x.date))}${x.base ? "" : " · written here"}</span>
+    ${x.dek ? `<p class="pcard__dek">${esc(x.dek)}</p>` : ""}
+    <div class="pcard__btns">${gone ? `<button class="btn btn--sm" type="button" data-keep="${esc(x.id)}">Put back</button>`
+      : (x.base ? `<a class="btn btn--sm" href="#/page?u=${encodeURIComponent("/insights/" + x.id + "/")}">Edit words</a><button class="btn btn--sm" type="button" data-rm="${esc(x.id)}">Take off</button>`
+        : `<a class="btn btn--sm btn--dark" href="#/post?id=${encodeURIComponent(x.id)}">Edit</a><button class="btn btn--sm" type="button" data-del="${esc(x.id)}">Delete</button>`)
+      + (!x.draft && (x.base || postLiveT(x.id) != null) ? `<a class="btn btn--sm btn--ghost" href="/insights/${esc(x.id)}/" target="_blank" rel="noopener" title="Open on the website">${ic("external")}</a>` : "")}</div></div>`;
+  };
+  const byDate = (a, b) => String(b.date || "").localeCompare(String(a.date || ""));
+  const now = listNow(POSTS).sort(byDate), live = listLive(POSTS), liveIds = new Set(live.map(x => x.id)), nowIds = new Set(now.map(x => x.id));
+  const going = live.filter(x => !nowIds.has(x.id)).sort(byDate);
+  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Insights posts</h1><p class="muted">The articles on the Insights page, newest first. Write a new one here, then press Publish to put it on the website.</p></div>
+    <a class="btn btn--dark" href="#/post">${ic("plus")}<span>Write a post</span></a></div>
+    ${now.length ? `<div class="plist plist--posts">${now.map(x => card(x, liveIds.has(x.id) ? "" : '<span class="badge">Not published</span>', false)).join("")}</div>` : '<div class="card"><div class="empty">No posts yet. Press “Write a post” to start the first one.</div></div>'}
+    ${going.length ? `<h2 class="plist__h">Taken off, not published yet</h2><div class="plist plist--posts">${going.map(x => card(x, '<span class="badge">Taken off: not published</span>', true)).join("")}</div>` : ""}`;
+  paintIcons(view());
+  view().onclick = async e => {
+    const rm = e.target.closest("[data-rm]"), keep = e.target.closest("[data-keep]"), del = e.target.closest("[data-del]");
+    if (rm) { const x = now.find(y => y.id === rm.dataset.rm); if (!await confirmBox("Take this post off the website?", `“${x ? x.title : ""}” leaves the Insights page when you publish. You can put it back later.`, "Take off", true)) return; await listToggle(POSTS, rm.dataset.rm, false); viewInsights(); }
+    if (del) { const x = now.find(y => y.id === del.dataset.del); if (!await confirmBox("Delete this post?", `“${x ? x.title : ""}” is removed${postLiveT(del.dataset.del) != null ? " from the website when you publish" : ""}.`, "Delete", true)) return; await setList(POSTS, "add:" + del.dataset.del, null); viewInsights(); }
+    if (keep) { const id = keep.dataset.keep, t = postLiveT(id); if (t != null) await setList(POSTS, "add:" + id, t); else await listToggle(POSTS, id, true); viewInsights(); }
+  };
+}
+
+function viewPost(id) {
+  const row = id ? EDITS.get(ek("text", "add:" + id, POSTS)) : null, saved = row && parseJ(row.t);
+  if (id && !saved) return go("#/insights");
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const st = Object.assign({ title: "", dek: "", date: today, photo: "", alt: "", cap: "", draft: false, body: [{ k: "p", t: "" }] }, saved || {});
+  st.body = (st.body || []).map(b => Object.assign({}, b));
+  let dirty = false;
+  const KIND = { h2: "Heading", p: "Paragraph", ul: "Bullet list", ol: "Numbered list", img: "Photo" };
+  const HOLD = { h2: "A heading for the next part of the article", p: "Write the paragraph here. Leave an empty line to start a new paragraph.", ul: "One point on each line", ol: "One step on each line" };
+  view().innerHTML = `<div class="pagehead"><div class="grow"><a class="backlink" href="#/insights">${ic("back")}<span>Insights posts</span></a><h1>${id ? "Edit post" : "Write a post"}</h1></div>
+      <button class="btn" type="button" id="pCancel">Cancel</button><button class="btn btn--dark" type="button" id="pSave">Save post</button></div>
+    <div class="postedit">
+      <div class="postedit__form">
+        <div class="card postcard">
+          <label class="field"><span>Title</span><input type="text" id="pTitle" maxlength="140" autocomplete="off" placeholder="The heading of the article"></label>
+          <p class="muted small" id="pAddr"></p>
+          <label class="field"><span>Summary</span><textarea id="pDek" rows="2" maxlength="300" placeholder="One or two sentences on what the article is about"></textarea></label>
+          <p class="muted small">Shown under the title, on the Insights page and in Google.</p>
+          <label class="field field--date"><span>Date</span><input type="date" id="pDate"></label>
+        </div>
+        <div class="card postcard">
+          <h2>Cover photo</h2>
+          <div class="pnew pnew--post"><div class="pcard__img pcard__img--post" id="pCover"></div><div><button class="btn" type="button" id="pPick">${ic("upload")}<span>Choose a photo</span></button><p class="muted small">A wide photo works best (JPG, PNG or WebP).</p></div></div>
+          <label class="field"><span>What the photo shows (for Google and screen readers)</span><input type="text" id="pAlt" maxlength="200" autocomplete="off"></label>
+          <label class="field"><span>Caption under the photo (optional)</span><input type="text" id="pCap" maxlength="240" autocomplete="off"></label>
+        </div>
+        <div class="card postcard">
+          <h2>The article</h2>
+          <p class="muted small">Build the article from parts: headings, paragraphs, lists and photos. For bold words put two stars on each side, **like this**. For a link write [the words](https://address).</p>
+          <div id="pBlocks"></div>
+          <div class="postadd"><span class="muted small">Add a part:</span>${Object.keys(KIND).map(k => `<button class="btn btn--sm" type="button" data-add="${k}">${ic("plus")}<span>${KIND[k]}</span></button>`).join("")}</div>
+        </div>
+        <div class="card postcard">
+          <label class="check"><input type="checkbox" id="pDraft"><span><b>Keep as a draft</b><br><span class="muted small">A draft is saved here but stays off the website, even when you publish other changes.</span></span></label>
+        </div>
+        <div class="postfoot"><button class="btn" type="button" id="pCancel2">Cancel</button><button class="btn btn--dark" type="button" id="pSave2">Save post</button></div>
+      </div>
+      <div class="postedit__prev"><p class="muted small">Preview</p><div class="postprev" id="pPrev"></div></div>
+    </div>`;
+  paintIcons(view());
+  const picOf = b => b._url || b.photo || "";
+  const preview = () => {
+    const parts = st.body.map(b => b.k === "h2" ? (norm(b.t) ? `<h3>${esc(norm(b.t))}</h3>` : "")
+      : b.k === "p" ? String(b.t || "").split(/\n\s*\n/).map(norm).filter(Boolean).map(x => `<p>${postInline(x)}</p>`).join("")
+      : b.k === "img" ? (picOf(b) ? `<figure><img src="${esc(picOf(b))}" alt="">${norm(b.cap) ? `<figcaption>${esc(norm(b.cap))}</figcaption>` : ""}</figure>` : "")
+      : (postLines(b.t).length ? `<${b.k}>${postLines(b.t).map(x => `<li>${postInline(x)}</li>`).join("")}</${b.k}>` : "")).join("");
+    $("#pPrev").innerHTML = `<p class="postprev__eye">Insights</p><h2>${esc(norm(st.title) || "Your title")}</h2>${norm(st.dek) ? `<p class="postprev__dek">${esc(norm(st.dek))}</p>` : ""}<p class="postprev__date">${esc(postDate(st.date))}</p>
+      ${picOf(st) ? `<figure><img src="${esc(picOf(st))}" alt="">${norm(st.cap) ? `<figcaption>${esc(norm(st.cap))}</figcaption>` : ""}</figure>` : '<div class="postprev__nopic">Cover photo</div>'}${parts || '<p class="muted">The article shows here as you write it.</p>'}`;
+    $("#pAddr").textContent = "Web address: hexahessman.com/insights/" + (id || (norm(st.title) ? postFreeSlug(st.title) : "…")) + "/";
+  };
+  const grow = t => { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 2, 44) + "px"; };
+  const blocks = () => {
+    $("#pBlocks").innerHTML = st.body.map((b, i) => `<div class="pblock" data-i="${i}"><div class="pblock__head"><b>${KIND[b.k] || ""}</b><span class="grow"></span>
+        <button class="iconbtn" type="button" data-up title="Move up"${i ? "" : " disabled"}>↑</button><button class="iconbtn" type="button" data-down title="Move down"${i < st.body.length - 1 ? "" : " disabled"}>↓</button><button class="btn btn--sm btn--ghost btn--danger" type="button" data-x>Remove</button></div>
+      ${b.k === "img" ? `<div class="pnew pnew--post"><div class="pcard__img pcard__img--post" style="${picOf(b) ? bgUrl(picOf(b)) : ""}"></div><button class="btn" type="button" data-pick>${ic("upload")}<span>${picOf(b) ? "Change the photo" : "Choose a photo"}</span></button></div><input type="text" data-cap maxlength="240" placeholder="Caption under the photo (optional)" value="${esc(b.cap || "")}">`
+        : b.k === "h2" ? `<input type="text" data-t maxlength="160" placeholder="${HOLD.h2}" value="${esc(b.t || "")}">`
+        : `<textarea data-t rows="${b.k === "p" ? 4 : 3}" placeholder="${HOLD[b.k]}">${esc(b.t || "")}</textarea>`}</div>`).join("");
+    paintIcons($("#pBlocks")); $$("#pBlocks textarea").forEach(grow);
+  };
+  $("#pTitle").value = st.title; $("#pDek").value = st.dek; $("#pDate").value = st.date; $("#pAlt").value = st.alt || ""; $("#pCap").value = st.cap || ""; $("#pDraft").checked = !!st.draft;
+  if (st.photo) $("#pCover").style.backgroundImage = `url('${st.photo.replace(/'/g, "%27")}')`;
+  blocks(); preview();
+  const bind = (sel, key, check) => $(sel).addEventListener(check ? "change" : "input", e => { st[key] = check ? e.target.checked : e.target.value; dirty = true; preview(); });
+  bind("#pTitle", "title"); bind("#pDek", "dek"); bind("#pDate", "date"); bind("#pAlt", "alt"); bind("#pCap", "cap"); bind("#pDraft", "draft", true);
+  const choose = async target => {
+    const f = await pickFile("image/jpeg,image/png,image/webp"); if (!f) return false;
+    if (target._url) URL.revokeObjectURL(target._url);
+    target._file = await postShrink(f); target._url = URL.createObjectURL(target._file); dirty = true; return true;
+  };
+  $("#pPick").onclick = async () => { if (await choose(st)) { $("#pCover").style.backgroundImage = `url('${st._url}')`; preview(); } };
+  $("#pBlocks").addEventListener("input", e => {
+    const el = e.target.closest(".pblock"); if (!el) return; const b = st.body[+el.dataset.i];
+    if (e.target.matches("[data-t]")) { b.t = e.target.value; if (e.target.tagName === "TEXTAREA") grow(e.target); }
+    if (e.target.matches("[data-cap]")) b.cap = e.target.value;
+    dirty = true; preview();
+  });
+  $("#pBlocks").addEventListener("click", async e => {
+    const el = e.target.closest(".pblock"); if (!el) return; const i = +el.dataset.i;
+    if (e.target.closest("[data-pick]")) { if (await choose(st.body[i])) { blocks(); preview(); } return; }
+    const move = e.target.closest("[data-up]") ? -1 : e.target.closest("[data-down]") ? 1 : 0;
+    if (move) { const j = i + move; if (j < 0 || j >= st.body.length) return; [st.body[i], st.body[j]] = [st.body[j], st.body[i]]; }
+    else if (e.target.closest("[data-x]")) { const b = st.body[i]; if ((norm(b.t) || picOf(b)) && !await confirmBox("Remove this part?", "Its words or photo are taken out of the article.", "Remove", true)) return; st.body.splice(i, 1); }
+    else return;
+    dirty = true; blocks(); preview();
+  });
+  $$("[data-add]", view()).forEach(b => b.onclick = () => { st.body.push({ k: b.dataset.add, t: "" }); dirty = true; blocks(); preview(); const last = $("#pBlocks .pblock:last-child [data-t], #pBlocks .pblock:last-child [data-pick]"); if (last) last.focus(); });
+  const cancel = async () => { if (dirty && !await confirmBox("Leave without saving?", "The changes you made to this post are lost.", "Leave", true)) return; go("#/insights"); };
+  const save = async () => {
+    const title = norm(st.title), dek = norm(st.dek), draft = !!st.draft;
+    const body = st.body.filter(b => b.k === "img" ? picOf(b) : norm(b.t));
+    if (!title) return toast("Please give the post a title.", "err");
+    if (!draft) {
+      if (!dek) return toast("Please write the summary.", "err");
+      if (!picOf(st)) return toast("Please choose a cover photo.", "err");
+      if (!body.some(b => b.k !== "img")) return toast("Please write the article: add at least one paragraph.", "err");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(st.date || "")) return toast("Please choose the date.", "err");
+    }
+    const btns = [$("#pSave"), $("#pSave2")]; btns.forEach(b => { b.disabled = true; b.textContent = "Saving…"; });
+    try {
+      if (st._file) { st.photo = await Store.upload(st._file); delete st._file; }
+      for (const b of body) if (b._file) { b.photo = await Store.upload(b._file); delete b._file; }
+      const out = { title, dek, date: st.date || today, photo: st.photo || "", alt: norm(st.alt), cap: norm(st.cap), draft,
+        body: body.map(b => b.k === "img" ? { k: "img", photo: b.photo, cap: norm(b.cap) } : { k: b.k, t: String(b.t).replace(/[ \t]+\n/g, "\n").trim() }) };
+      const slug = id || postFreeSlug(title);
+      await setList(POSTS, "add:" + slug, JSON.stringify(out));
+      dirty = false; toast(draft ? "Draft saved." : "Post saved. Publish to put it on the website."); go("#/insights");
+    } catch (e) { console.error(e); toast(e.message || "Could not save the post.", "err"); btns.forEach(b => { b.disabled = false; b.textContent = "Save post"; }); }
+  };
+  $("#pCancel").onclick = $("#pCancel2").onclick = cancel; $("#pSave").onclick = $("#pSave2").onclick = save;
 }
 
 /* ---------- search everywhere ---------- */

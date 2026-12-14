@@ -26,8 +26,8 @@
       footer: '48-hour face-to-face response for servicing and maintenance enquiries.', footerLink: ['View Engineering Solutions', '/engineering/'],
       groups: [
         { title: '', items: [   // names only, as on the old site's menu (user, 2026-11-06); Storage Tank Fabrication removed (client, 2026-11-06)
-          // the client's order (2026-11-12): Shibata, MannTek, Straatman. Raythink is hidden from the menu for now (its page is still built)
-          ['Shibata Fenders Team', '/engineering/shibata/'], ['MannTek Solutions', '/engineering/manntek/'], ['Straatman Mooring Systems', '/engineering/straatman/']] },
+          // the client's order (2026-11-12): Shibata, MannTek, Straatman; then Engineering Components, the page that took Raythink's place (client, 2026-12-14)
+          ['Shibata Fenders Team', '/engineering/shibata/'], ['MannTek Solutions', '/engineering/manntek/'], ['Straatman Mooring Systems', '/engineering/straatman/'], ['Engineering Components', '/engineering/components/']] },
       ],
     },
   };

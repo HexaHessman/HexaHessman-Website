@@ -155,14 +155,18 @@
 .steps .card .n { font-family: var(--mono); font-size: 12px; letter-spacing: .15em; color: var(--muted); margin-bottom: 10px; display: block; }
 @media (max-width: 640px) { .spec th, .spec td { padding: 10px 8px; font-size: 14px; } .spec td:first-child { width: auto; } }
 
-/* Insights (client's blog posts, 2026-12-03): the heading on the site's green, then a white reading page like the product
-   pages: Montserrat words, League Spartan headings, Barlow charts with a dark green header row */
-.ins-hero { padding: 170px 0 clamp(34px, 4.6vw, 60px); }
+/* Insights (client's blog posts, 2026-12-03): a white reading page like the product pages: Montserrat words, League Spartan
+   headings, Barlow charts with a dark green header row. Colours (client, 2026-12-14): the list page has a green heading, a
+   white list and the black closing band; a post is white from the top, heading included. */
+.ins-hero { padding: 170px 0 clamp(20px, 2.6vw, 34px); background: #fff; color: #0C1410;
+  --ink: #0C1410; --ink-soft: #3A443F; --ink-rgb: 12,20,16; --muted: #5F6964; --line: rgba(12,20,16,.14); }
+.ins-hero h1 { color: #000; }
+.ins-hero .eyebrow, .ins-hero .eyebrow a { color: #14553A; }
 .ins-hero .eyebrow a { text-decoration: none; }
 .ins-hero .eyebrow a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ins-hero h1 { max-width: 24ch; margin-top: 14px; font-size: clamp(30px, 3.6vw, 54px); line-height: .96; }
-.ins-dek { margin-top: 20px; max-width: 64ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; color: var(--ink-soft); }
-.ins-date { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.ins-dek { margin-top: 20px; max-width: 64ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; color: #3A443F; }
+.ins-date { margin-top: 18px; font-size: 14px; color: #5F6964; }
 .ins { --ins-green: #142B21; --ins-soft: #5F6964; background: #fff; color: #0C1410; }
 .ins-w { width: min(1280px, calc(100% - 2 * var(--gutter))); margin: 0 auto; padding: clamp(26px, 3.6vw, 52px) 0 clamp(48px, 6vw, 88px);
   display: grid; grid-template-columns: minmax(0, 820px) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 88px); align-items: start; }
@@ -210,7 +214,11 @@
 .ins-card.first { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 3.6vw, 60px); align-items: center; }
 .ins-card.first h2 { margin-top: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(24px, 2.5vw, 38px); letter-spacing: -.03em; line-height: 1; }
 .ins-card.first p { font-size: clamp(15px, 1.15vw, 17px); }
-#posts { padding-top: clamp(18px, 2.6vw, 36px); }
+#posts { padding: clamp(40px, 5vw, 76px) 0 clamp(56px, 7vw, 104px); background: #fff; color: #0C1410; border-top: 0;
+  --ink: #0C1410; --ink-soft: #3A443F; --ink-rgb: 12,20,16; --muted: #5F6964; --line: rgba(12,20,16,.14); --accent: #14553A; --paper-3: #EEF0EE; }
+#posts .ins-card h2 { color: #000; }
+#posts .ins-card .more { color: #14553A; }
+.ins-none { max-width: 60ch; font-size: 17px; color: #3A443F; }
 @media (max-width: 900px) { .ins-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .ins-list { grid-template-columns: minmax(0, 1fr); } .ins-card.first { grid-template-columns: minmax(0, 1fr); gap: 0; } .ins-card.first h2 { margin-top: 18px; } }
 </style>
@@ -263,7 +271,7 @@ html.hx-enter body::after{content:"";position:fixed;inset:0;z-index:10000;backgr
 
 </main>
 <div id="site-footer"></div>
-<script src="/assets/site-header.js?v=1203c" defer></script>
+<script src="/assets/site-header.js?v=1214a" defer></script>
 <script src="/assets/deco-lines.js?v=6" defer></script>
 <script src="/assets/words.js?v=3" defer></script>
 <script src="/assets/site-footer.js?v=1203a" defer></script>

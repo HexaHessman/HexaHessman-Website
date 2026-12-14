@@ -92,7 +92,12 @@
     },
     {
       "source": "/raythink-technology(-1)?/",
-      "destination": "/engineering/raythink/",
+      "destination": "/engineering/components/",
+      "permanent": true
+    },
+    {
+      "source": "/engineering/raythink/",
+      "destination": "/engineering/components/",
       "permanent": true
     },
     {

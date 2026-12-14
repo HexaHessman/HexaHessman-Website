@@ -866,7 +866,7 @@ def fonts_css(edits):
     print(f"cms: fonts: {', '.join(changed) if changed else 'all original'}")
 
 
-LIST_SCOPES = ("@team", "@partners")
+LIST_SCOPES = ("@team", "@partners", "@insights")
 
 
 def lists_base(live):
@@ -906,7 +906,15 @@ def lists_base(live):
     partners = [{"id": pid, "name": name, "logo": src} for src, name, pid in getattr(C, "PARTNERS", [])]
     entities = sorted({x["entity"] for x in team if x["entity"]})
     hq_map = "HexaHessman Pte. Ltd., "   # the Contact page's map of the headquarters searches for this + the Singapore address
-    return {"team": team, "offices": offices, "entities": entities, "partners": partners,
+    # the site's own Insights posts (tools/sitegen/insights.py), for the editor's "Insights posts" screen
+    try:
+        import insights as INS
+        small = lambda f: INS.IMG + (f[:-4] + "-m.jpg" if os.path.exists(os.path.join(ROOT, INS.IMG.lstrip("/"), f[:-4] + "-m.jpg")) else f)
+        posts = [{"id": P["slug"], "title": P["h1"], "dek": P["dek"], "date": P["date"], "photo": small(P["hero"][0])} for P in INS.POSTS]
+    except Exception as e:
+        print("cms: could not read the Insights posts:", e)
+        posts = []
+    return {"team": team, "offices": offices, "entities": entities, "partners": partners, "posts": posts,
             "contact": getattr(C, "CONTACT_ARRANGE", {}), "hq_map": hq_map, "live": live}
 
 
