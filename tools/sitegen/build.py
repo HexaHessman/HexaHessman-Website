@@ -296,11 +296,12 @@ def render_section(s, h_level=2):
             media = (f'<figure class="zig-media zig-photo"><video autoplay muted loop playsinline preload="metadata" poster="{m["loop"]}.jpg" aria-label="{esc_attr(s["title"])}">'
                      f'<source src="{m["loop"]}.mp4" type="video/mp4"></video></figure>')
         else:
-            media = f'<figure class="zig-media{" zig-photo" if m["image"].endswith(".jpg") else ""}{" zig-frame" if m.get("frame") else ""}"><img src="{m["image"]}" alt="{esc_attr(s["title"])}" loading="lazy" decoding="async"></figure>'
+            media = f'<figure class="zig-media{" zig-photo" if m["image"].endswith(".jpg") else ""}{" zig-plain" if m.get("plain") else ""}"><img src="{m["image"]}" alt="{esc_attr(s["title"])}" loading="lazy" decoding="async"></figure>'
         # the product's technical drawing, faded like a background behind the words (user, 2026-11-06; drawings from the old site / the 2026 profile)
         dw = f' style="width:{s["drawing_w"]}"' if s.get("drawing_w") else ""   # a squarer drawing can ask for less width
         drw = f'<img class="zig-drawing" src="{s["drawing"]}" alt="" aria-hidden="true" loading="lazy"{dw}>' if s.get("drawing") else ""
-        html = section(f'<div class="zig {s.get("side", "left")}">{media}<div class="zig-text{" has-drawing" if drw else ""}">{drw}<h2>{esc(s["title"])}</h2>{content}</div></div>', id_=slugify(s.get("title", "")))
+        html = section(f'<div class="zig {s.get("side", "left")}">{media}<div class="zig-text{" has-drawing" if drw else ""}">{drw}<h2>{esc(s["title"])}</h2>{content}</div></div>', id_=slugify(s.get("title", "")),
+                       cls="section section--plain" if (s.get("media") or {}).get("plain") else "section")
     else:
         html = section(content, title=s.get("title"), id_=slugify(s.get("title", "")), cls="section centered-head" if (s.get("spec") or s.get("defs")) and not s.get("media") else "section")
     if s.get("draw"):   # a technical drawing faint behind the section's words
@@ -420,16 +421,10 @@ PAGE_CSS = """
 /* photos on the principal pages (Shibata): plain photos, the orange-panel layers, the floating clips */
 .zig-photo img, .zig-photo video, .zig-layers { border-radius: 4px; }
 .zig-photo video { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; mix-blend-mode: normal; }
-/* a white plate with a light that runs round its edge (Engineering Components photos; user, 2026-12-14).
-   The light is one big square with a cone of colour, turned behind a white plate that leaves 3px showing. */
-.zig-frame { position: relative; overflow: hidden; isolation: isolate; padding: 3px; border-radius: 14px; background: #DCE2DE; box-shadow: 0 18px 44px -28px rgba(12,20,16,.35); }
-.zig-frame::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 50%; width: 175%; aspect-ratio: 1; margin: -87.5% 0 0 -87.5%;
-  background: conic-gradient(from 0deg, rgba(20,85,58,0) 0deg, rgba(20,85,58,0) 250deg, rgba(20,85,58,.55) 300deg, #14553A 335deg, #3FBF86 356deg, rgba(63,191,134,0) 360deg);
-  animation: zig-frame-run 7s linear infinite; will-change: transform; }
-.zig-frame::after { content: ""; position: absolute; z-index: 1; inset: 3px; border-radius: 11px; background: #fff; }
-.zig-frame.zig-photo img { position: relative; z-index: 2; width: 100%; max-height: none; border-radius: 11px; }
-@keyframes zig-frame-run { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .zig-frame::before { animation: none; opacity: 0; } }
+/* photos shot on white, set straight on the page: no outline round them and no rule between their sections
+   (Engineering Components; user, 2026-12-14) */
+.section--plain { border-top: 0; background: #fff; }   /* the same white as the photos, so no edge shows round them */
+.zig-plain.zig-photo img { width: 100%; max-height: none; border-radius: 0; }
 .zig-layers { position: relative; overflow: hidden; }
 .zig-layers .pl-base { display: block; width: 100%; height: auto; max-height: none; margin: 0; }
 .zig-layers .pl { position: absolute; display: block; max-height: none; margin: 0; clip-path: inset(100% 0 0 0); }
