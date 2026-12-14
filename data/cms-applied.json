@@ -7,6 +7,15 @@
   "img:/assets/about/tl-refinery.jpg?v=3": "/assets/cms/1796992538751-gemini-generated-image-r7hyewr7hyewr7hyxaxaxa.jpeg",
   "img:/assets/about/tl-sulphur-talk.jpg?v=3": "/assets/cms/1796997993858-gemini-generated-image-y7sk2uy7sk2uy7sk.jpeg"
  },
+ "assets/commodities-data.json": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
+ "assets/market-prices.json": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
+ "assets/site-header.js": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
  "commodities/fertilizer-phosphate/ammonium-sulphate/index.html": {
   "img:/assets/products/types/as-granular.jpg?v=2": "/assets/cms/1797216866356-gemini-generated-image-txc68vtxc68vtxc6.jpeg"
  },
@@ -20,11 +29,27 @@
  "commodities/index.html": {
   "img:/assets/partners/burgaz.png?v=3": "/assets/cms/1797217033701-gemini-generated-image-918zct918zct918z.jpeg"
  },
+ "commodities/metallurgical-reductants/calcined-pet-coke/index.html": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
+ "commodities/metallurgical-reductants/graphite-pet-coke/index.html": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
+ "commodities/metallurgical-reductants/metallurgical-coke/index.html": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
+ "commodities/metallurgical-reductants/semi-coke/index.html": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
+ },
  "commodities/petroleum-oilfield/bitumen/index.html": {
   "Its remarkable durability, resistance to wear and water, and capacity to withstand heavy vehicular loads make bitumen indispensable for modern infrastructure and transit networks. As international markets prioritize robust, climate-resilient transport networks and urban development, the consistent and safe global distribution of bitumen, via specially insulated ISO tanks for heated bulk transport and heavy-duty steel drums for versatile site delivery, remains a cornerstone of the global industrial supply chain.": "Reliable global delivery of bitumen—via heated, insulated ISO tanks for bulk orders or heavy-duty steel drums for direct site use—supports growing transport and urban infrastructure projects.",
   "img:/assets/products/types/bitumen-bags.jpg?v=3": "/assets/cms/1797123665950-img-6352.jpeg"
  },
  "contact/index.html": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke",
   "Larbi": "Larbi Neron"
+ },
+ "insights/semi-coke-ferroalloy-reductant/index.html": {
+  "Calcined Pet Coke": "Calcined Petroleum Coke"
  }
 }

@@ -12,7 +12,7 @@
           ['Sulphur', 'sulphur'], ['Sulphuric Acid', 'sulphuric-acid'], ['Phosphoric Acid', 'phosphoric-acid'], ['Rock Phosphate', 'rock-phosphate'],
           ['Mono Ammonium Phosphate', 'map'], ['Diammonium Phosphate', 'dap'], ['Urea', 'urea'], ['Ammonium Sulphate', 'ammonium-sulphate']] },
         { title: 'Metallurgical Reductants', href: '/commodities/metallurgical-reductants/', jump: '/commodities/#metallurgical-reductants', items: [
-          ['Semi Coke', 'semi-coke'], ['Metallurgical Coke', 'metallurgical-coke'], ['Calcined Pet Coke', 'calcined-pet-coke'], ['Graphitized Petroleum Coke', 'graphite-pet-coke']] },
+          ['Semi Coke', 'semi-coke'], ['Metallurgical Coke', 'metallurgical-coke'], ['Calcined Petroleum Coke', 'calcined-pet-coke'], ['Graphitized Petroleum Coke', 'graphite-pet-coke']] },
         { title: 'Industrial Chemicals', href: '/commodities/industrial-chemicals/', jump: '/commodities/#industrial-chemicals', items: [
           ['Methanol', 'methanol'], ['Caustic Soda', 'caustic-soda'], ['Soda Ash', 'soda-ash']] },
         { title: 'Petroleum & Oilfield Products', href: '/commodities/petroleum-oilfield/', jump: '/commodities/#petroleum-oilfield', items: [
